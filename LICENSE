@@ -1,0 +1,31 @@
+GNU General Public License v3.0 or later (GPL-3.0-or-later)
+
+Copyright (C) 2026 camzzz (Matt) — port ColorOS 17 pour Galaxy S20 (x1s)
+
+The scripts, tools and documentation written for the coloros17-s20 project are
+free software. You can redistribute them and modify them under the terms of the
+GNU General Public License, version 3 or any later version, published by the
+Free Software Foundation.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+The full licence text is available at:
+<https://www.gnu.org/licenses/gpl-3.0.txt>
+
+Scope of this licence:
+
+- It covers the code and scripts of this repository (`tools/`, `ci/`, `hw/`,
+  `assets/`, `kernel/`, `site/` when present) and the documentation.
+- It does not cover proprietary OnePlus, OPPO, Google, Samsung, ArtisanROM or
+  other third-party files. Those files are not redistributed here and remain
+  the property of their owners.
+- The Linux kernel (for example ArtisanKRNL) keeps its own licence, GPL-2.0.
+  See <https://github.com/Android-Artisan/android_kernel_samsung_exynos990>.
+- Third-party components keep their own licences. See `docs/SOURCES.md`.

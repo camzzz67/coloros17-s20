@@ -1,0 +1,118 @@
+{
+  "schema": "coloros17-s20/base-manifest/1",
+  "target_device": {
+    "brand": "Samsung",
+    "model": "SM-G981B",
+    "device": "x1s",
+    "soc": "Exynos 990",
+    "super_bytes": 9437184000
+  },
+  "base": {
+    "oem": "OnePlus",
+    "market_name": "OnePlus 15",
+    "region": "EU",
+    "model": "CPH2747",
+    "product_name": "CPH2747EEA",
+    "device_code": "OP611FL1",
+    "device_codename": "ossi",
+    "platform": "canoe",
+    "os": "ColorOS 17.0",
+    "oplus_rom_version": "V17.0.0",
+    "display_version": "CPH2747_17.0.1.203(EX01)",
+    "ota_version": "CPH2747_11.C.82_1820_202611171020",
+    "android_version": 17,
+    "sdk": 37,
+    "build_id": "CP2A.260605.016",
+    "build_incremental": "B.R4T3.13ebdb6_12c69f3_12baa91",
+    "security_patch": "2026-11-01",
+    "build_fingerprint": "OnePlus/CPH2747EEA/OP611FL1:17/CP2A.260605.016/B.R4T3.13ebdb6_12c69f3_12baa91:user/release-keys",
+    "ota_type": "AB",
+    "streaming_property_files": "payload.bin:61:8994483583,payload_properties.txt:8994483696:457,care_map.pb:8994484194:503,metadata:8994485828:1198,metadata.pb:8994484759:1010"
+  },
+  "package": {
+    "file_size": 8994489858,
+    "md5": "a961d71af8960865d29b2c8e1000c98e",
+    "sha256": "d3337d1049163b5876f576e12df41e2b3abb12de52ad59b974aab245efa30dfb",
+    "hashes_source": "computed by streaming the complete 8,994,489,858-byte container from four read-only parts; MD5 matches the catalog value",
+    "zip_entries": [
+      {
+        "name": "payload.bin",
+        "method": "stored",
+        "local_header_offset": 0,
+        "data_offset": 61,
+        "size": 8994483583,
+        "crc32": "c1325bc1"
+      },
+      {
+        "name": "payload_properties.txt",
+        "method": "stored",
+        "local_header_offset": 8994483644,
+        "data_offset": 8994483696,
+        "size": 457,
+        "crc32": "b95b8dd9"
+      },
+      {
+        "name": "care_map.pb",
+        "method": "stored",
+        "local_header_offset": 8994484153,
+        "data_offset": 8994484194,
+        "size": 503,
+        "crc32": "60503dcc"
+      },
+      {
+        "name": "META-INF/com/android/metadata.pb",
+        "method": "stored",
+        "local_header_offset": 8994484697,
+        "data_offset": 8994484759,
+        "size": 1010,
+        "crc32": "80a9367c"
+      },
+      {
+        "name": "META-INF/com/android/metadata",
+        "method": "stored",
+        "local_header_offset": 8994485769,
+        "data_offset": 8994485828,
+        "size": 1198,
+        "crc32": "4187ebda"
+      }
+    ],
+    "payload": {
+      "format_version": 2,
+      "manifest_size": 330742,
+      "metadata_signature_size": 523,
+      "metadata_total_size": 331289,
+      "block_size": 4096,
+      "minor_version": 9,
+      "data_offset_in_zip": 331350,
+      "file_hash_b64": "73gRzyhB9uj8P6Tyly82scRj1XD18cED0+MLVFuB7d0=",
+      "metadata_hash_b64": "2U00V724+YVuKrZj92I1klWhHq19ijpDJBow0Rl7XIQ="
+    },
+    "payload_properties": {
+      "FILE_SIZE": 8994483583,
+      "METADATA_SIZE": 330766,
+      "android_version": 17,
+      "oplus_rom_version": "V17.0.0",
+      "security_patch": "2026-11-01",
+      "security_patch_vendor": "2026-11-01",
+      "mainline_version": 371559000,
+      "ota_target_version": "CPH2747_11.C.82_1820_202611171020",
+      "oplus_separate_soft": 24863
+    }
+  },
+  "sources": {
+    "catalog": "https://roms.danielspringer.at/index.php?title=OnePlus_15 (API: https://roms.danielspringer.at/api/ota.php?model=CPH2747)",
+    "catalog_release_id": "59f4f83c738c9d0d84033768",
+    "catalog_source_url": "https://component-ota-sg.allawnos.com/downloadCheck?c=7bd2913e284449290a5556f9294edc54&p=f088224e016a1389acbc950c4733df32452842c17f63c0ee784ec6829fc3866541b1301af8527fb6445e452b5ef4&d=b7ce601143611397f3f2d646007a853e1a3c4ed07f2b97f43c4dd1d191cbd2714cbd320fe30771e9&g=10eab6008d5642cf42abd2aa41f847cb&id=6b16282f7d8131017f15c767&taste=1&supportDLTaste=0&mode=1&tr=manual&s=2622b241b842f0344fdda8a8b3024841",
+    "eu_manual_url": "https://component-ota-eu.allawnos.com/downloadCheck?c=cd7200005b2a525acf9bc7ae05e3293a&p=c25c9713dbb4a25f8a9e35fe3e3ce31705f7da1aa7df73752863d2fc53c03986476dada6368e863862f8181c2077&d=851ad54c99bfa241d5d076b47975b91b5ae3d60ba797246f7975c5af5dc86d924a61afb32ddb8867&g=d256e581826faa02bf50a06180697a3d&id=6b16282f7d8131017f15c767&taste=1&supportDLTaste=0&mode=1&tr=manual&s=1f15a4421905b4366fe93e6ac5eaeae8",
+    "resolved_signed_url_note": "gauss-compota-c-fr.allawnofs.com/remove-cd7200005b2a525acf9bc7ae05e3293a/g-d256e581826faa02bf50a06180697a3d/component-ota/26/11/18/694d9c2dceae477d92bd5cccdf56a21e.zip?sign=...&x-oss-expires=1797461801 (ephemeral signature, expired 2026-12-16 22:56 UTC; resolve again from the downloadCheck URL)",
+    "other_mirrors": "daxiaamu, archive oneplus (not verified in this round)"
+  },
+  "measurement": {
+    "date": "2026-12-16",
+    "partition_count": 66,
+    "dynamic_partition_count": 15,
+    "dynamic_total_bytes": 11316613120,
+    "s20_super_bytes": 9437184000,
+    "s20_super_free_bytes": -1879429120
+  }
+}
