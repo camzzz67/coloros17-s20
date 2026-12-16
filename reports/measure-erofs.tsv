@@ -1,0 +1,16 @@
+partition	fs	feature_compat	feature_incompat	compr_algs	blkszbits	block_size	inode_count	fs_blocks	fs_data_bytes	sb_created_epoch	full_erofs_verified
+system	eroFS	0x7	0x3	0x1	12	4096	3406	196780	806010880	1793698584	true
+system_ext	eroFS	0x7	0x3	0x1	12	4096	3328	222464	911212544	1793698584	true
+product	eroFS	0x7	0x3	0x1	12	4096	277	39923	163524608	1793698584	true
+vendor	eroFS	0x7	0x3	0x1	12	4096	3325	93015	380989440	1793215847	true
+vendor_dlkm	ext4	-	-	-	-	-	-	-	-	-	magic 53ef at byte 1080 (sparse prefix 8 KiB)
+system_dlkm	eroFS	0x7	0x0	0x0	12	4096	109	3482	14262272	1789635435	true
+odm	eroFS	0x7	0x3	0x1	12	4096	3288	713624	2923003904	1793220013	true
+my_product	eroFS	0x7	0x3	0x1	12	4096	5897	698102	2859425792	1793373026	true
+my_engineering	eroFS	0x7	0x3	0x1	12	4096	24	5	20480	1793218678	true
+my_stock	eroFS	0x7	0x3	0x1	12	4096	724	711211	2913120256	1794737824	true
+my_heytap	eroFS	0x7	0x3	0x1	12	4096	7	1	4096	1648635685	true
+my_carrier	eroFS	0x7	0x3	0x1	12	4096	7	1	4096	1648635685	true
+my_region	eroFS	0x7	0x3	0x1	12	4096	1958	16198	66347008	1792402652	true
+my_bigball	eroFS	0x7	0x3	0x1	12	4096	7	1	4096	1648635685	true
+my_manifest	eroFS	0x7	0x3	0x1	12	4096	22	87	356352	1792429689	true
