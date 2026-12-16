@@ -1,0 +1,125 @@
+# ColorOS 17 for the Galaxy S20 (x1s)
+
+Unofficial port of ColorOS 17 (Android 17, SDK 37) to the Samsung Galaxy S20
+(SM-G981B, Exynos 990, device `x1s`), based on the OnePlus 15 EU firmware
+`CPH2747_17.0.1.203(EX01)`.
+
+- Branding: **camzzz** — for x1s by tt:@flobrg59
+- Version line: `ColorOS 17.0.1.203(EX01) — ColorOS17-S20 — port v0.1.0-dev (2026-12-16)`
+- Final package (planned): `ColorOS17-S20.zip`, hosted on GoFile like the other
+  ports. It does not exist yet.
+
+Status: foundation and measurement stage. The base package is identified and
+measured; no ROM zip is built and no boot on a phone is recorded. Nothing in
+this repository proves that the port boots.
+
+## Target and base
+
+| Item | Target | Base |
+|---|---|---|
+| Device | Samsung Galaxy S20 `x1s` (`SM-G981B`; `SM-G980F` 4G shares the tree) | OnePlus 15 EU `CPH2747` (`OP611FL1`, codename `ossi`, platform `canoe`) |
+| SoC | Samsung Exynos 990 | Qualcomm Snapdragon (`SM8850`, from `ro.product.oplus.cpuinfo`) |
+| OS | Android 17 port | ColorOS 17.0 / `V17.0.0`, Android 17, SDK 37, security patch 2026-11-01 |
+| Build | — | `CPH2747_17.0.1.203(EX01)`, build id `CP2A.260605.016` |
+| OTA | — | full A/B OTA, 8,994,489,858 bytes, `payload.bin` format 2, block size 4096 |
+
+Measured package hashes (complete container read in a stream, never stored as
+one file):
+
+| Hash | Value |
+|---|---|
+| MD5 | `a961d71af8960865d29b2c8e1000c98e` (matches the catalog entry) |
+| SHA-256 | `d3337d1049163b5876f576e12df41e2b3abb12de52ad59b974aab245efa30dfb` |
+
+See [`manifest/base.json`](manifest/base.json) for the machine-readable
+manifest, [`docs/BASE.md`](docs/BASE.md) for URLs and download method, and
+[`reports/MEASURE.md`](reports/MEASURE.md) for the complete measurement report.
+
+## Main measured facts
+
+- The payload contains 66 partitions. 15 are dynamic (super) partitions:
+  `system`, `system_ext`, `product`, `vendor`, `system_dlkm`, `vendor_dlkm`,
+  `odm`, `my_product`, `my_stock`, `my_region`, `my_engineering`, `my_heytap`,
+  `my_carrier`, `my_bigball`, `my_manifest`.
+- The 15 dynamic partitions total 11,316,613,120 bytes (10,792.36 MiB). The
+  Galaxy S20 `super` partition is 9,437,184,000 bytes. The full base dynamic set
+  does not fit: it overflows by 1,879,429,120 bytes (1,792.36 MiB).
+- 14 partitions are EROFS: 4096-byte blocks, LZ4 compression, superblock
+  `feature_compat=0x7` (`sb_csum`, `mtime`, `xattr_filter`), `feature_incompat=0x3`
+  (`lz4_0padding`, `compr_cfgs`; `dump.erofs` 1.9.4 also prints `big_pcluster`).
+  `vendor_dlkm` is ext4.
+- Userspace: `arm64-v8a` only (`ro.product.cpu.abilist32` is empty,
+  `ro.zygote=zygote64`).
+- Page size: `ro.product.page_size=4096`, `ro.product.cpu.pagesize.max=16384`,
+  `ro.product.build.no_bionic_page_size_macro=true`.
+- Display density: `ro.sf.lcd_density=560`, high resolution 1272x2772, low
+  resolution 1080x2354.
+- GMS is present in `my_product`: `ro.com.google.gmsversion=17_202608`,
+  `GmsCore` and `Phonesky` in `/my_product/priv-app`, Google apps in
+  `/my_product/app`.
+- `system`, `system_ext`, `product` and the hardware-independent parts of the
+  base need 1,901,604,864 bytes (1,813.51 MiB) of `super` — 20.15 % of the S20
+  `super`.
+
+## Repository layout
+
+```
+README.md                     this page
+LICENSE                       GPL-3.0-or-later for scripts and documentation
+manifest/base.json            base package manifest (URLs, hashes, zip layout)
+docs/BASE.md                  base package: download, layout, hashes, Range method
+docs/SOURCES.md               provenance: Miguel's ColorOS 16.0.5 x1s port,
+                              reuse from originos7-s20, tools and licences
+reports/MEASURE.md            measurement report (English)
+reports/measure-partitions.tsv  all 66 partitions, sizes, operations
+reports/measure-erofs.tsv     EROFS superblocks per partition
+reports/measure-props.txt     selected properties with the file they come from
+tools/stream/feed.py          streaming OTA reader: ZIP, payload manifest,
+                              partition prefixes (no full zip on disk)
+tools/stream/analyze.py       EROFS sparse-prefix measurement
+tools/stream/gms_vintf.py     directory listing for GMS/VINTF facts
+tools/stream/README.md        method and commands
+```
+
+## Decisions already made
+
+- Base: OnePlus 15 EU `CPH2747_17.0.1.203(EX01)`, GMS already present. Keep a
+  light GApps set and a light debloat. No CN base.
+- Hardware layer: to be decided after comparing the `originos7-s20` route
+  (Samsung `x1s` vendor/odm + ArtisanKRNL 4.19 + proven TWRP/lpmake tooling)
+  and the `hyperos4-s20` route (LineageOS 24 + HyOS990). The `originos7-s20`
+  route is the preferred candidate. See [`docs/SOURCES.md`](docs/SOURCES.md).
+- Camera: target GCam + Open Camera (the native ColorOS camera depends on
+  Oplus/Qualcomm and is not reachable), but keep the maximum camera support:
+  sensors, VINTF, missing HIDL libraries, sepolicy.
+- Fingerprint: target the real in-display sensor (FOD) of `x1s` as early as
+  possible, ideally before the first real boot.
+- Branding: `camzzz` / `for x1s by tt:@flobrg59` must appear in About phone in
+  place of the developer name, with the repository version line.
+- Source rule: publish all source used here, including code from other public
+  repositories (kernel, tools, bridges, data, scripts), with provenance,
+  credits and licences. Never state that the ROM boots without proof.
+- Read-only references: `camzzz67/originos7-s20` and `camzzz67/hyperos4-s20`
+  are never modified.
+
+## Provenance and credits
+
+Base: OnePlus 15 EU OTA, catalogued by
+[roms.danielspringer.at](https://roms.danielspringer.at/index.php?title=OnePlus_15)
+(release id `59f4f83c738c9d0d84033768`). Reference port: Miguel Barreto
+(`MiguelBarreto7669`), ColorOS 16.0.5 for the S20 series. Hardware and tooling
+references: `camzzz67/originos7-s20` (ArtisanKRNL, ArtisanROM base, TWRP,
+lpmake method). Full list with links and licences:
+[`docs/SOURCES.md`](docs/SOURCES.md).
+
+## Licence
+
+The scripts and documentation written for this project are under GPL-3.0 or
+later; see [`LICENSE`](LICENSE). OnePlus, OPPO, Google, Samsung and ArtisanROM
+files are proprietary, are not redistributed here, and are not covered by that
+licence.
+
+## Disclaimer
+
+Unofficial project, not linked to OnePlus, OPPO, Google or Samsung. You flash
+at your own risk. A bad flash can make the phone unusable.
