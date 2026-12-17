@@ -4,10 +4,46 @@ Updated: 2026-12-17. Branding: **for x1s by tt:@flobrg59**. Repository:
 <https://github.com/camzzz67/coloros17-s20> (branch `main`).
 
 **No phone was flashed and no boot was attempted. Nothing here proves that the
-port boots. Honest boot probability: about 20–25 %** (estimate, not a
-measurement). The v1 package is `ColorOS17-S20.zip`, 7,287,911,598 bytes,
-SHA-256
-`e805fea26ec40ed47ff9e3294f02f8aa8f0110fc0c8c8fc66f33863710b3b495`.
+port boots. Honest boot probability: ≈0 % (0–2 %)** after the boot-flow audit
+(estimate, not a measurement). The v1 package is `ColorOS17-S20.zip`,
+7,287,911,598 bytes, SHA-256
+`e805fea26ec40ed47ff9e3294f02f8aa8f0110fc0c8c8fc66f33863710b3b495`
+(unchanged; no v2).
+
+## Hard blocker found (2026-12-17, boot-flow audit)
+
+Full report: [`../reports/VERIF-BOOT-v1.md`](../reports/VERIF-BOOT-v1.md).
+
+- **Kernel / BPF (certain, before zygote)**: the ColorOS 17 tethering APEX
+  provides `/apex/com.android.tethering/bin/netbpfload`; its `override` service
+  `bpfloader` has `reboot_on_failure reboot,bpfloader-failed`, and
+  `/system/etc/init/netbpfload.rc` waits for `bpf.progs_loaded=1` before
+  `trigger zygote-start`. `netbpfload` and AOSP 17 `NetBpfLoad.cpp` require
+  kernel ≥ 5.4 (25Q2) and ≥ 5.10 (25Q4); device SDK is 37 and the v1 boot
+  kernel is `4.19.325-cip119-st3-ArtisanKRNL-v5.0.0-stock+`. The binary exits
+  6 with `Android 25Q2 requires kernel 5.4.`; init then reboots with
+  `bpfloader-failed` or hangs on `bpf.progs_loaded` — zygote never starts.
+  This cannot be fixed by rc/APEX/partition changes; it needs a newer kernel
+  (≥ 5.4/5.10 with BPF) or a proven backport.
+- **APEX VNDK 30 (not the problem)**: signature, embedded key
+  (`apex_pubkey` = AOSP `com.android.vndk`), AVB `SHA256_RSA4096` footer +
+  hashtree, manifest name/version 1 and `minSdkVersion 36 ≤ 37` are all
+  verified statically; ColorOS has no `/system/etc/security/apex` because
+  preinstalled APEXes are verified with their embedded key. Runtime ARM64
+  mount is still untested, but no change is needed.
+- **Other points**: TEEGRIS `wait_for_prop vendor.tzdaemon Ready` is a
+  conditional blocker if `tzdaemon` fails; Keymaster 4.0 HIDL ↔ `keystore2` 17
+  compat looks supported (KeyMint < V4 is skipped for `keystore.module_hash`);
+  `odsign` sets its props even on error; `init_dev_config` path is empty
+  (likely non-blocking); FBE/`init_user0` untested; missing Samsung vendor
+  binaries are non-critical.
+- **HAL conflicts**: ColorOS 17 matrices expect AIDL `audio.core`,
+  `graphics.composer3`, `graphics.allocator`, `camera.provider`, `sensors`,
+  `security.keymint`; Samsung vendor exposes HIDL 6.0/2.3/2.0/2.6/2.0/4.0.
+  VINTF HAL presence checks are disabled in v1, so this is not a pre-zygote
+  stop, but display/audio/camera/sensors runtime are exposed.
+- **Decision**: no concrete limited fix, no v2; v1 zip unchanged. Probability
+  revised from 20–25 % to **≈0 % (0–2 %)**.
 
 ## Test path now: Matt, TWRP
 
@@ -15,12 +51,14 @@ SHA-256
    [`INSTALL.es.md`](INSTALL.es.md)).
 2. Verify the zip, keep it on a microSD card, **Format Data first**, install
    `ColorOS17-S20.zip`, and save `/tmp/recovery.log`.
-3. Wait up to 15 minutes on the first boot.
-4. If it does not start or starts halfway, follow
-   [`FIRST-BOOT-CHECK.md`](FIRST-BOOT-CHECK.md) and collect logs before
-   reflashing.
-5. If it boots, check the items in `FIRST-BOOT-CHECK.md` section 5 (About
-   phone, camera, fingerprint, network/calls, FOD).
+3. **Do not expect Android to start**: the v1 kernel is expected to stop at
+   `bpfloader-failed` / `bpf.progs_loaded` before zygote. Wait up to 15
+   minutes only to confirm the failure and collect logs.
+4. Follow [`FIRST-BOOT-CHECK.md`](FIRST-BOOT-CHECK.md) and collect
+   `recovery.log`, pstore, dmesg and logcat if adb works before reflashing.
+5. If a future build with a newer kernel boots, check the items in
+   `FIRST-BOOT-CHECK.md` section 5 (About phone, camera, fingerprint,
+   network/calls, FOD).
 
 ## Proven statically in v1
 
@@ -44,13 +82,17 @@ SHA-256
 - **VNDK 30 / linkerconfig**: `/system/apex/com.android.vndk.v30.apex` is in
   v1; `ro.vndk.version=30` comes from the Samsung vendor; `apexd` 17 adds the
   VNDK APEX to bootstrap; the APEX manifest, AVB footer, list files and 286
-  `.so` match what `linkerconfig` 17 reads. `vndkcorevariant.libraries.txt`
-  absence is a warning only.
+  `.so` match what `linkerconfig` 17 reads. Boot-flow audit: the AOSP
+  `com.android.vndk` key, `SHA256_RSA4096` AVB footer + hashtree, manifest
+  version 1 and `minSdkVersion 36 ≤ 37` are verified; preinstalled APEXes use
+  embedded `apex_pubkey` (no `/system/etc/security/apex` needed).
+  `vndkcorevariant.libraries.txt` absence is a warning only.
 - **media.c2**: no VINTF error (separate framework/vendor manifests; `libvintf`
   17 does not call HAL presence checks).
 - **Branding**: `ro.build.display.id` and `ro.build.display.id.show` set to
   `for x1s by tt:@flobrg59` in `system/build.prop`.
 - **Full static report**: [`../reports/VERIF-STATIQUE-v1.md`](../reports/VERIF-STATIQUE-v1.md).
+- **Boot-flow audit report**: [`../reports/VERIF-BOOT-v1.md`](../reports/VERIF-BOOT-v1.md).
 
 ## Known cosmetic issue in v1 (not a boot blocker)
 
@@ -71,9 +113,14 @@ will be in the next version. **VNDK 30 and SELinux mapping 30.0 are in v1.**
 
 - Real boot, setup wizard, display, touch, Wi-Fi, Bluetooth, sound.
 - On-device ARM64 `secilc` run and SELinux runtime denials under enforcing.
-- APEX signature check and runtime mount `/apex/com.android.vndk.v30`.
+- Runtime ARM64 mount `/apex/com.android.vndk.v30` (signature/key/AVB are now
+  verified statically).
+- `netbpfload` on a kernel ≥ 5.4/5.10 (hard blocker on the current 4.19.325
+  kernel); vendor TEEGRIS `tzdaemon` readiness; FBE/`init_user0`.
 - Framework Android 17 ↔ Samsung vendor API 30 HALs: graphics, audio, camera,
-  sensors, fingerprint/FOD, keymaster/keystore2, `/data` encryption.
+  sensors, fingerprint/FOD, keymaster/keystore2, `/data` encryption (AIDL
+  `audio.core`, `composer3`, `allocator`, `camera.provider`, `sensors`,
+  `keymint` are not exposed by the Samsung HIDL vendor).
 - IMS/radio integration (no IMS stack; calls/VoLTE not expected to work; data
   unproven); CarrierConfig and fingerprint RROs not compiled (no `aapt2`).
 - Artisan DTBO choice on this kernel and all hardware tests.
@@ -81,9 +128,10 @@ will be in the next version. **VNDK 30 and SELinux mapping 30.0 are in v1.**
 
 ## Next version
 
-The next build should apply `hw/vintf/fix-vintf-check.sh` (removes the cosmetic
-VINTF log/dialog) and be tested after the Matt TWRP run. No rebuild was done in
-this documentation round; the v1 zip is unchanged.
+**No v2 was built.** A partition rebuild cannot fix the hard BPF blocker. The
+prerequisite for any next build is a boot kernel ≥ 5.4 (ideally ≥ 5.10) with
+BPF support, or a proven backport; only after that would it make sense to
+apply `hw/vintf/fix-vintf-check.sh` and test again. The v1 zip is unchanged.
 
 ## Documents
 
