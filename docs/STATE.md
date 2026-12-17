@@ -166,11 +166,32 @@ Full report (French): `reports/VERIF-STATIQUE-v1.md`.
   unchanged (`e805fea2…b3b495`). Only docs, reports, analysis tools and the
   fix script were committed.
 
+### 2.7 TWRP test preparation for Matt (documentation only, no rebuild)
+
+- Added install guides for the v1 TWRP test: `docs/INSTALL.md` (English),
+  `docs/INSTALL.fr.md` (French), `docs/INSTALL.es.md` (Spanish). They cover
+  checksums, backup coverage, mandatory Format Data, step-by-step TWRP,
+  15-minute first boot, rollback to stock or `originos7-s20` v10, and error
+  codes (`E3004`, `E3003`, check-super 10–15, install-logical 42–49, mount and
+  log handling).
+- Added `docs/FIRST-BOOT-CHECK.md`: ordered log collection and checks in TWRP
+  or adb (`pstore`, `last_kmsg`, `dmesg`, `/tmp/recovery.log`, `logcat`,
+  `secilc`/SELinux, `/apex/com.android.vndk.v30`, `/data` and
+  keymaster/keystore2, surfaceflinger/zygote/system_server/boot_completed,
+  `avc: denied`, VINTF) and what each result means; post-boot checks for
+  branding, camera, fingerprint, network/calls and FOD.
+- Added `docs/ROUTE.md`: proven / not proven in v1 and revised honest boot
+  probability 20–25 %; no boot claim.
+- Stated in the guides and route: the cosmetic VINTF fix
+  `hw/vintf/fix-vintf-check.sh` is **not** in v1 and will be in the next
+  version; **VNDK 30 APEX and SELinux mapping 30.0 are in v1**. The v1 zip is
+  unchanged; no rebuild, no flash, no phone test.
+
 ## 3. Fixes status
 
 | Area | Files | Status |
 |---|---|---|
-| VINTF | `hw/vintf/compatibility_matrix.4.xml`, `install-matrix4.sh`, `fix-vintf-check.sh`, `README.md` | Matrix4 in v1; `fix-vintf-check.sh` ready (fixes sepolicy 30.0 + vendor-ndk 30), not in v1; untested at boot |
+| VINTF | `hw/vintf/compatibility_matrix.4.xml`, `install-matrix4.sh`, `fix-vintf-check.sh`, `README.md` | Matrix4 in v1; `fix-vintf-check.sh` ready (fixes sepolicy 30.0 + vendor-ndk 30), not in v1, planned for next version; untested at boot |
 | VNDK 30 | `hw/vndk/fetch.sh`, `pdl.py`, `install-apex.sh`, `README.md` | Applied: APEX in `/system/apex/`; untested at boot |
 | SELinux | `hw/sepolicy/mapping/30.0.cil.b64`, `30.0.compat.cil`, `unpack.sh`, `install-mapping.sh`, `README.md` | Mapping 30.0 in `system`; policy compiles off-device with host `secilc` 3.12 (rc 0); on-device ARM64 `secilc` not run |
 | Branding | `hw/ui/branding/module/*`, `apply-branding.sh`, `README.md`, `hw/ui/props/01-branding-coloros17.prop` | `system/build.prop` patched; RRO module not compiled |
@@ -218,16 +239,16 @@ Full report (French): `reports/VERIF-STATIQUE-v1.md`.
 
 ## 5. Recommended next steps
 
-1. First phone boot only when requested; apply `hw/vintf/fix-vintf-check.sh`
-   at the next rebuild (it removes the non-blocking VINTF dialog/log). Host
-   `secilc` check is already done (rc 0).
-2. On the first phone boot: check `/apex/com.android.vndk.v30`, `dmesg`,
-   `logcat -b all` (`avc: denied`, `VintfObject`, `Vendor interface`,
-   `media.c2`), About phone branding, camera, radio, fingerprint.
-   Note: `/system/bin/checkvintf` is absent from ColorOS 17 (only
-   `/system/bin/vintf`).
-3. Compile and test CarrierConfig and fingerprint RROs; apply FOD props via
+1. Matt tests v1 in TWRP using `docs/INSTALL.md` / `INSTALL.fr.md` /
+   `INSTALL.es.md`; keep zip and backups on microSD, Format Data first, save
+   `/tmp/recovery.log`.
+2. If boot fails or is partial, collect the logs in `docs/FIRST-BOOT-CHECK.md`
+   before any reflash; if it boots, check About phone branding, camera,
+   fingerprint, network/calls and FOD without claiming untested functions.
+3. At the next rebuild, apply `hw/vintf/fix-vintf-check.sh` to remove the
+   cosmetic VINTF log/dialog (not in v1; VNDK 30 and mapping 30.0 are in v1).
+4. Compile and test CarrierConfig and fingerprint RROs; apply FOD props via
    `resetprop` for testing.
-4. Integrate Samsung IMS/radio, then evaluate data/calls/VoLTE.
-5. Keep the documented `Format Data` path; do not publish boot claims without
+5. Integrate Samsung IMS/radio, then evaluate data/calls/VoLTE.
+6. Keep the documented `Format Data` path; do not publish boot claims without
    a real phone log.

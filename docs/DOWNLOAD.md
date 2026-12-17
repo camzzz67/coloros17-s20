@@ -122,8 +122,10 @@ The zip writes only `super`, `boot` and `dtbo`. It does **not** write
 
 ## Install in TWRP (short)
 
-Read [`releases/RELEASE_NOTES.md`](../releases/RELEASE_NOTES.md) first. The port
-has never been flashed or booted.
+The complete guide is [`INSTALL.md`](INSTALL.md) (also
+[`INSTALL.fr.md`](INSTALL.fr.md) and [`INSTALL.es.md`](INSTALL.es.md)). Read
+[`releases/RELEASE_NOTES.md`](../releases/RELEASE_NOTES.md) and
+[`ROUTE.md`](ROUTE.md) first. The port has never been flashed or booted.
 
 1. On the PC, verify the size in bytes and both hashes:
 
@@ -134,16 +136,22 @@ has never been flashed or booted.
 
    Compare with the fields above and [`docs/ZIP.txt`](ZIP.txt). Stop on any
    difference.
-2. Copy the zip to a microSD card or USB stick (Format Data erases internal
-   storage); keep a second copy on the PC.
+2. Copy the zip to a microSD card (exFAT or ext4; FAT32 cannot hold 6.79 GiB)
+   or copy it back to `/sdcard` after Format Data; keep a second copy on the PC.
+   Format Data erases internal storage, including any zip stored there.
 3. Boot TWRP (`Volume Up` + `Power`).
-4. `Wipe` > `Format Data`, type `yes`, confirm, wait for `Done`.
+4. `Wipe` > `Format Data`, type `yes`, confirm, wait for `Done`. This is
+   mandatory before the first boot.
 5. `Install` > `ColorOS17-S20.zip`, swipe to confirm. The installer must accept
-   `SM-G980F`/`SM-G981B`, save the backup, pass `check-super.sh`, write and read
-   back `super.img`, then write and read back `boot.img` and `dtbo.img`. Stop on
-   any `REFUSED` line and read `/tmp/recovery.log`.
-6. `Reboot` > `System`. Do not report any function as working before you see it
-   work on the phone.
+   `SM-G980F`/`SM-G981B`, save `boot` and `dtbo` to `/sdcard/ColorOS17-backup/`,
+   pass `check-super.sh`, write and read back `super.img`, then write and read
+   back `boot.img` and `dtbo.img`. Stop on any `REFUSED`/`ABORT` line and read
+   `/tmp/recovery.log`; save the log before rebooting.
+6. `Reboot` > `System`. Wait up to 15 minutes on the first boot. A non-blocking
+   “There's an internal problem with your device” dialog is expected in v1
+   (cosmetic VINTF; fixed in the next version). If boot fails, follow
+   [`FIRST-BOOT-CHECK.md`](FIRST-BOOT-CHECK.md) before reflashing. Do not report
+   any function as working before you see it work on the phone.
 
 ## Verify the package yourself
 
@@ -165,29 +173,39 @@ Expected: 41 passed, 0 failed.
 
 ## Documentation languages
 
-The repository documentation is in **English only** (this page, `README.md`,
-`docs/STATE.md`, `reports/*`, `releases/*`). No French or Spanish guide exists
-in this repository, so no FR/ES link is given.
+The main repository documentation is in **English** (`README.md`,
+`docs/STATE.md`, `docs/ROUTE.md`, `docs/FIRST-BOOT-CHECK.md`, `reports/*`,
+`releases/*`, this page). The install guide has three versions:
+[`INSTALL.md`](INSTALL.md) (English), [`INSTALL.fr.md`](INSTALL.fr.md)
+(French) and [`INSTALL.es.md`](INSTALL.es.md) (Spanish). The first-boot check
+page is English.
 
 ## Honest boot probability and known risks
 
-**Probability of booting: about 10–15 %.** This is an estimate, not a
-measurement. The main known risks are:
+**Probability of booting: about 20–25 %** (revised up from 10–15 % after the
+static checks; see [`ROUTE.md`](ROUTE.md)). This is an estimate, not a
+measurement. The main points:
 
-- **SELinux (`secilc` on device)**: the ColorOS 17 policy, the 30.0 mapping and
-  the Samsung vendor policy were never compiled with `secilc`; a failure would
-  stop `init` before the framework.
-- **APEX / linkerconfig**: the VNDK 30 APEX is in `/system/apex` and the vendor
-  sets `ro.vndk.version=30`; mounting `/apex/com.android.vndk.v30` and the
-  linkerconfig links are unproven.
-- **`media.c2`**: the ColorOS framework declares instance `software`, Samsung
-  vendor declares `sec_c2`; a cross-VINTF check can log an error at boot.
+- **SELinux**: mapping 30.0 is in v1 and the policy compiles off-device with
+  host `secilc` 3.12 using the Android 17 init arguments (rc 0). On-device
+  ARM64 `secilc` and runtime denials under enforcing are still unproven.
+- **APEX / linkerconfig**: VNDK 30 APEX is in `/system/apex` and the vendor
+  sets `ro.vndk.version=30`; manifest, lists and linkerconfig paths are
+  statically coherent. Mount and signature check on the phone are unproven.
+- **`media.c2`**: no VINTF error; the framework `software` and vendor `sec_c2`
+  fragments live in separate manifests and `libvintf` 17 does not call HAL
+  presence checks.
+- **VINTF**: v1 fails `verifyBuildAtBoot` on sepolicy 30.0 and vendor-ndk 30,
+  giving a logcat error and the non-blocking “internal problem” dialog. This is
+  cosmetic; `hw/vintf/fix-vintf-check.sh` is ready for the next version and is
+  **not** in v1.
 - **IMS / radio**: no complete Samsung IMS/radio stack is integrated; calls and
   VoLTE are not expected to work and mobile data is unproven.
 - **RROs not compiled**: CarrierConfig and fingerprint overlay APKs are not
   compiled (`aapt2` unavailable), so IMS configuration and FOD are not applied.
-- **Other untested areas**: display, touch, Wi-Fi, Bluetooth, sound, cameras and
-  fingerprint have never been tested on a phone; no boot or flash was done.
+- **Other untested areas**: display, touch, Wi-Fi, Bluetooth, sound, cameras,
+  fingerprint and boot itself have never been tested on a phone; no boot or
+  flash was done.
 
 ## Licence and disclaimer
 
