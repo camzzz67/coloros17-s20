@@ -1,0 +1,12 @@
+partition	stock_bytes	rebuilt_bytes	delta_bytes	feature_incompat	guard	fsck	label_diffs	owner_diffs	mode_diffs	cap_diffs	sha256	notes
+system	814927872	853073920	38146048	0	OK	OK	0	0	0	0	049e67d2d85c0e1e1a36826626a6c3e3f13bfee57d3e70866d83f49b34bb948e	stock rebuild; labels/owners/modes/caps match stock
+system_ext	921280512	985088000	63807488	0	OK	OK	0	0	0	0	fe6423a20c4e13fee2ae1e0f22a4ff116b2a0ad82977a491501ca6bc0c9d79b8	stock rebuild; labels/owners/modes/caps match stock
+product	165396480	161026048	-4370432	0	OK	OK	0	0	0	0	b1fb4ad79f182138615541f52bdaab471a6c4f9c9b80bb29d4d169a5a83e9dfc	stock rebuild; labels/owners/modes/caps match stock
+my_product	2890846208	3045736448	154890240	0	OK	OK	0	0	0	0	46dd4d512754162a1e08fd52d970536691d9a58aef03a26338f0197f87b05278	stock rebuild; 3 non-ASCII paths use catch-all system_file
+my_stock	2945126400	2623320064	-321806336	0	OK	OK	0	0	0	0	aed49235e448615f046a26ea60cbb14417604fcefd5f8c5cc15a60fbde80975e	trimmed rebuild; stock rebuild was 3115487232; 5 del-app packages removed
+my_region	67158016	72994816	5836800	0	OK	OK	0	0	0	0	6376f02535f276c4130c812ab1c4a2c3c32158affd0d238765db272ffe9e4b4b	stock rebuild; labels/owners/modes/caps match stock
+my_manifest	434176	372736	-61440	0	OK	OK	0	0	0	0	8891e4410af4331e8bf2e4fa58250d90b13dc1068c604fb4bc4d5715a559355c	stock rebuild; labels/owners/modes/caps match stock
+my_engineering	335872	20480	-315392	0	OK	OK	0	0	0	0	9aa0140deec98eab1c4413fe83d4e0e4f6a6107a69fbf9c02db29d58f94b51d3	stock rebuild; labels/owners/modes/caps match stock
+my_heytap	335872	4096	-331776	0	OK	OK	0	0	0	0	80b0168b6a3fe48fb53a624bbeebc4cdf523f2c54e374a388160426765bc25ca	stock rebuild; labels/owners/modes/caps match stock
+my_carrier	335872	4096	-331776	0	OK	OK	0	0	0	0	9921b9c94e039e922a5cd08129d20d5d6cf195ed5db64e42bc138feccca06e5f	stock rebuild; labels/owners/modes/caps match stock
+my_bigball	335872	4096	-331776	0	OK	OK	0	0	0	0	9c15f649da8e05381fd000b5928fc265370a186977179ef07df097d10471d57f	stock rebuild; labels/owners/modes/caps match stock

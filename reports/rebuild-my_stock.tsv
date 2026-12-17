@@ -1,0 +1,117 @@
+# my_stock stock EROFS 2945126400 bytes; stock rebuild 3115487232 bytes; trimmed rebuild 2623320064 bytes
+# removed 5 packages: 679442048 bytes uncompressed (648.00 MiB); trimmed reduction vs stock rebuild 492167168 bytes (469.37 MiB)
+# top-level directory sizes are uncompressed bytes measured with du -sb on the extracted tree
+kind	name	bytes	mib	package_id	removed	refs_my_product	refs_system_ext	refs_product	refs_system
+priv-app	OppoGallery2	424437291	404.8		no	0	0	0	0
+app	Browser	313258607	298.7		no	0	0	0	0
+del-app	OppoNote2	229742982	219.1	com.oneplus.note	yes	13	8	0	0
+priv-app	OplusGames	170725602	162.8		no	0	0	0	0
+del-app	OplusDocumentsReader	145678609	138.9	andes.oplus.documentsreader	yes	8	7	0	0
+priv-app	KeKeThemeSpace	128521002	122.6		no	0	0	0	0
+del-app	OcrScanner	118156796	112.7	com.coloros.ocrscanner	yes	7	7	1	0
+priv-app	AIUnit	117465752	112.0		no	0	0	0	0
+app	AIMemory	117200384	111.8		no	0	0	0	0
+priv-app	PhoneManager	114715815	109.4		no	0	0	0	0
+del-app	OppoTranslation	113967028	108.7	com.coloros.translate	yes	8	8	0	0
+app	StdSP	107444601	102.5		no	0	0	0	0
+priv-app	Wallpapers	103415368	98.6		no	0	0	0	0
+priv-app	OPSynergy	93102067	88.8		no	0	0	0	0
+priv-app	UMS	92325493	88.0		no	0	0	0	0
+priv-app	LinktoWindows	86002047	82.0		no	0	0	0	0
+priv-app	OplusBootReg	85897222	81.9		no	0	0	0	0
+priv-app	GlobalSearch	80296446	76.6		no	0	0	0	0
+priv-app	Contacts	72457828	69.1		no	0	0	0	0
+priv-app	VideoGallery	72428192	69.1		no	0	0	0	0
+priv-app	aiassistant	72065519	68.7		no	0	0	0	0
+del-app	EAOnePlusStore	71896633	68.6	com.oneplus.store	yes	7	2	0	0
+priv-app	dmp	70090747	66.8		no	0	0	0	0
+del-app	Pictorial	68226824	65.1	com.heytap.pictorial	no	14	11	0	0
+del-app	NewSoundRecorder	67935188	64.8	com.oneplus.soundrecorder	no	13	8	0	0
+app	OppoWeather2	65682739	62.6		no	0	0	0	0
+del-app	OPBreathMode	62023804	59.2	com.oneplus.brickmode	no	12	5	0	0
+priv-app	AccessoryFramework	57837871	55.2		no	0	0	0	0
+app	AssistantScreen	57698177	55.0		no	0	0	0	0
+app	ColorAccessibilityAssistant	57383168	54.7		no	0	0	0	0
+priv-app	Screenshot	55789318	53.2		no	0	0	0	0
+priv-app	KeKeUserCenter	53979830	51.5		no	0	0	0	0
+app	FileManager	52630803	50.2		no	0	0	0	0
+app	ColorDirectService	50752324	48.4		no	0	0	0	0
+app	Aod	48184328	46.0		no	0	0	0	0
+app	BeaconLink	43361003	41.4		no	0	0	0	0
+priv-app	ColorfulEngine	41727236	39.8		no	0	0	0	0
+app	ChildrenSpace	41367706	39.5		no	0	0	0	0
+app	Clock	40410167	38.5		no	0	0	0	0
+app	FloatAssistant	38418279	36.6		no	0	0	0	0
+app	Melody	37842029	36.1		no	0	0	0	0
+priv-app	DeviceHub	35552374	33.9		no	0	0	0	0
+priv-app	OPMemberShip	35092021	33.5		no	0	0	0	0
+app	Gleaner	33409382	31.9		no	0	0	0	0
+app	WallpaperChooser	32695772	31.2		no	0	0	0	0
+app	AIWriter	31440124	30.0		no	0	0	0	0
+del-app	BackupAndRestore	31327038	29.9	com.oneplus.backuprestore	no	12	11	0	0
+app	OplusOperationManual	30739902	29.3		no	0	0	0	0
+app	VariUIEngine	30201454	28.8		no	0	0	0	0
+priv-app	OShare	29607443	28.2		no	0	0	0	0
+app	SmartSideBar	29328267	28.0		no	0	0	0	0
+priv-app	MyDevices	29264948	27.9		no	0	0	0	0
+priv-app	Matrix	27687654	26.4		no	0	0	0	0
+app	MCS	27633953	26.4		no	0	0	0	0
+del-app	OPForum	27501675	26.2	net.oneplus.forums	no	11	0	0	0
+app	MSPService	23799093	22.7		no	0	0	0	0
+app	SmartEngine	23524748	22.4		no	0	0	0	0
+priv-app	InCallUI	23508749	22.4		no	0	0	0	0
+app	Colorx	23434313	22.3		no	0	0	0	0
+priv-app	Metis	22997626	21.9		no	0	0	0	0
+app	Calculator2	20307447	19.4		no	0	0	0	0
+app	ambientalert	19504376	18.6		no	0	0	0	0
+priv-app	ContentPortal	18972759	18.1		no	0	0	0	0
+priv-app	OplusScreenRecorder	17604902	16.8		no	0	0	0	0
+priv-app	BlackListApp	16926201	16.1		no	0	0	0	0
+app	OppoWeatherService	16236044	15.5		no	0	0	0	0
+app	SecurePay	15488611	14.8		no	0	0	0	0
+priv-app	LockAssistant	15091178	14.4		no	0	0	0	0
+priv-app	HeyCast	14294469	13.6		no	0	0	0	0
+priv-app	DCS	13761281	13.1		no	0	0	0	0
+del-app	RiderMode	13416360	12.8	com.oplus.riderMode	no	0	5	0	0
+app	SceneMode	13092198	12.5		no	0	0	0	0
+app	COSA	12777563	12.2		no	0	0	0	0
+app	FileEncryption	12609128	12.0		no	0	0	0	0
+priv-app	Cota	12419546	11.8		no	0	0	0	0
+app	OppoCompass2	9911227	9.5		no	0	0	0	0
+app	OplusPhoneActivation	9890673	9.4		no	0	0	0	0
+app	OpenCapabilityService	8414765	8.0		no	0	0	0	0
+app	LocationProxy	7948872	7.6		no	0	0	0	0
+app	DoubleWakeSettingsV2	7720200	7.4		no	0	0	0	0
+priv-app	Omacp	7539274	7.2		no	0	0	0	0
+priv-app	DSF	7436927	7.1		no	0	0	0	0
+priv-app	MediaTurbo	7411427	7.1		no	0	0	0	0
+app	BaseOcrScanner	6982193	6.7		no	0	0	0	0
+priv-app	SecurityGuard	6330365	6.0		no	0	0	0	0
+priv-app	DRS	5656832	5.4		no	0	0	0	0
+priv-app	MDSService	5116922	4.9		no	0	0	0	0
+app	PhoneNOAreaInquireProvider	4137092	3.9		no	0	0	0	0
+priv-app	AISeal	3459398	3.3		no	0	0	0	0
+priv-app	DeviceIntegrationService	3322208	3.2		no	0	0	0	0
+priv-app	GlobalDrag	2453236	2.3		no	0	0	0	0
+app	RomUpdate	2319490	2.2		no	0	0	0	0
+app	EmailPartnerProvider	1388838	1.3		no	0	0	0	0
+app	ChromePartnerProvider	1372852	1.3		no	0	0	0	0
+app	ARCore	1159816	1.1		no	0	0	0	0
+priv-app	SandboxRuntime	924001	0.9		no	0	0	0	0
+del-app	OPWidget	809713	0.8	net.oneplus.widget	no	1	0	0	0
+app	WifiBackupRestore	801862	0.8		no	0	0	0	0
+app	OplusSecurityKeyboard	730488	0.7		no	0	0	0	0
+# top-level dirs
+dir	priv-app	2355708110	2246.6						
+dir	app	1530629514	1459.7						
+dir	del-app	950682650	906.6						
+dir	media	12732736	12.1						
+dir	non_overlay	2524743	2.4						
+dir	etc	443579	0.4						
+dir	overlay	229553	0.2						
+dir	oplus	63130	0.1						
+dir	applist	4566	0.0						
+dir	build.prop	1353	0.0						
+dir	cust_ram	899	0.0						
+dir	lib	27	0.0						
+dir	lib64	27	0.0						
