@@ -37,6 +37,19 @@ VINTF, HIDL and HAL services. Both need the `LD_LIBRARY_PATH` of
 `libdeflate.so.0` and erofs-utils 1.9.4; the exact paths are set at the top of
 each script.
 
+`extract.py` rebuilds one full partition image from the OTA payload, operation
+by operation, without holding the partition in memory:
+
+```sh
+export OTA_PARTS=/tmp/ota_parts/part_0,/tmp/ota_parts/part_1,/tmp/ota_parts/part_2,/tmp/ota_parts/part_3
+python3 tools/stream/extract.py system work/system.img
+```
+
+It handles REPLACE, REPLACE_BZ, ZERO and REPLACE_ZSTD operations, pre-sizes
+the output, leaves ZERO blocks sparse and prints the partition size and
+SHA-256. It was used for the legacy EROFS rebuilds in
+[`reports/rebuild-erofs.tsv`](../../reports/rebuild-erofs.tsv).
+
 ## Requirements
 
 - `python3` (standard library only), `zstd`, `curl`, `truncate`
