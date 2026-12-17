@@ -3,9 +3,21 @@
 **State: published as v1 (2026-12-17).** Branding: **for x1s by tt:@flobrg59**.
 This is the first flashable package of the ColorOS 17 port for the Samsung
 Galaxy S20 `x1s` (SM-G981B / SM-G980F). **No phone was flashed and no boot was
-tested. The honest probability of booting is about 10–15 %; this is an
-estimate, not a measurement.** All package values below come from the built
-zip and its streaming verification.
+tested. The honest probability of booting is about 20–25 % after the static
+checks; this is an estimate, not a measurement.** All package values below come
+from the built zip and its streaming verification.
+
+> Static-verification update (2026-12-17, same day): host `secilc` 3.12
+> compiles the v1 policy (rc 0); VNDK 30/linkerconfig is statically coherent;
+> `media.c2` gives no VINTF error; the remaining VINTF failure is cosmetic
+> (non-blocking dialog) and its fix `hw/vintf/fix-vintf-check.sh` is **not in
+> v1** — it is planned for the next version. VNDK 30 APEX and SELinux mapping
+> 30.0 **are** in v1. See [`../docs/ROUTE.md`](../docs/ROUTE.md) and
+> [`../reports/VERIF-STATIQUE-v1.md`](../reports/VERIF-STATIQUE-v1.md). Install
+> guides: [`../docs/INSTALL.md`](../docs/INSTALL.md),
+> [`../docs/INSTALL.fr.md`](../docs/INSTALL.fr.md),
+> [`../docs/INSTALL.es.md`](../docs/INSTALL.es.md); diagnostics:
+> [`../docs/FIRST-BOOT-CHECK.md`](../docs/FIRST-BOOT-CHECK.md).
 
 ## Release fields
 
@@ -113,17 +125,23 @@ them.
 
 ## Honest boot probability and known risks
 
-**Probability of booting: about 10–15 %.** This is a reasoned estimate, not a
-measurement. The main known risks:
+**Probability of booting: about 20–25 %** (revised from 10–15 % after the
+static checks; see [`docs/ROUTE.md`](../docs/ROUTE.md)). This is a reasoned
+estimate, not a measurement. The main points:
 
-- **SELinux `secilc` on device**: ColorOS 17 policy + 30.0 mapping + Samsung
-  vendor policy were never compiled with `secilc`; a failure stops `init`
-  before the framework.
-- **APEX / linkerconfig**: the VNDK 30 APEX sits in `/system/apex` and vendor
-  sets `ro.vndk.version=30`; mounting `/apex/com.android.vndk.v30` and the
-  linkerconfig links are unproven.
-- **`media.c2`**: ColorOS framework declares instance `software`, Samsung
-  vendor declares `sec_c2`; a cross-VINTF check can log an error at boot.
+- **SELinux**: mapping 30.0 is in v1 and host `secilc` 3.12 compiles the policy
+  with the Android 17 init arguments (rc 0). On-device ARM64 `secilc` and
+  runtime denials under enforcing are still unproven.
+- **APEX / linkerconfig**: the VNDK 30 APEX sits in `/system/apex`, vendor sets
+  `ro.vndk.version=30`, and manifest/lists match linkerconfig 17; mounting
+  `/apex/com.android.vndk.v30` and the signature check on the phone are
+  unproven.
+- **`media.c2`**: no VINTF error; framework `software` and vendor `sec_c2` are
+  in separate manifests and `libvintf` 17 does not call HAL presence checks.
+- **VINTF cosmetic failure**: v1 logs `verifyBuildAtBoot` errors on sepolicy
+  30.0 and vendor-ndk 30 and shows the non-blocking “internal problem” dialog;
+  the fix `hw/vintf/fix-vintf-check.sh` is not in v1 and is planned for the next
+  version.
 - **IMS / radio not integrated**: no complete Samsung IMS/radio stack; calls,
   VoLTE and mobile data are not expected to work without integration.
 - **RRO not compiled**: CarrierConfig and fingerprint overlays are not compiled
@@ -134,13 +152,18 @@ measurement. The main known risks:
 
 ## TWRP install (short)
 
+Full steps, errors and rollback: [`docs/INSTALL.md`](../docs/INSTALL.md) (also
+French and Spanish versions).
+
 1. Verify size in bytes, SHA-256 and MD5 against the fields above and
    [`docs/ZIP.txt`](../docs/ZIP.txt). Stop on any mismatch.
-2. Copy `ColorOS17-S20.zip` to a microSD card or USB stick; keep a second copy.
-3. Boot TWRP, `Wipe` > `Format Data`, confirm.
+2. Copy `ColorOS17-S20.zip` to a microSD card (exFAT/ext4) or re-copy it to
+   `/sdcard` after Format Data; keep a second copy.
+3. Boot TWRP, `Wipe` > `Format Data`, confirm (mandatory before first boot).
 4. `Install` > `ColorOS17-S20.zip`, confirm. Stop on any `REFUSED` line and
-   read `/tmp/recovery.log`.
-5. `Reboot` > `System`.
+   read `/tmp/recovery.log`; save the log before rebooting.
+5. `Reboot` > `System`; wait up to 15 minutes. If it fails, follow
+   [`docs/FIRST-BOOT-CHECK.md`](../docs/FIRST-BOOT-CHECK.md).
 
 Full details and verification commands: [`docs/DOWNLOAD.md`](../docs/DOWNLOAD.md).
 Unofficial project; flash at your own risk. A bad flash can make the phone

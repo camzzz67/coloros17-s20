@@ -13,7 +13,14 @@ Unofficial port of ColorOS 17 (Android 17, SDK 37) to the Samsung Galaxy S20
 
 Status: first flashable package built, verified in streaming mode and published
 as v1. **No phone was flashed, no boot was attempted, and nothing here proves
-that the port boots. The honest boot probability is low, about 10–15 %.**
+that the port boots. The honest boot probability is low, about 20–25 %.**
+Static checks passed off-device: the v1 SELinux policy compiles with host
+`secilc` 3.12 and the Android 17 init arguments (rc 0), VNDK 30/linkerconfig
+is statically coherent, and `media.c2` gives no VINTF error. The v1 still
+fails the VINTF boot check on sepolicy 30.0 and vendor-ndk 30, which is a
+non-blocking log/dialog in v1; the fix `hw/vintf/fix-vintf-check.sh` is ready
+for the next version, not in v1. VNDK 30 and SELinux mapping 30.0 **are** in
+v1. See [`docs/ROUTE.md`](docs/ROUTE.md) for proven / not proven items.
 The base package is identified and measured, Miguel's ColorOS 16 zip was
 inspected by Range, and the hardware layer is selected (`originos7-s20` route).
 The 11 ColorOS partitions were rebuilt in legacy EROFS (`feature_incompat=0`,
@@ -39,10 +46,12 @@ committed). Details: [`docs/DOWNLOAD.md`](docs/DOWNLOAD.md),
 ## Download
 
 The ROM is one file, `ColorOS17-S20.zip`, served by GoFile (larger than 2 GiB,
-so not a GitHub release asset). The single download link, size, SHA-256, MD5,
-contents and TWRP procedure are in [`docs/DOWNLOAD.md`](docs/DOWNLOAD.md).
-The GitHub release `v1` carries the notes and hashes; the package itself is
-not split.
+so not a GitHub release asset). The single download link, size, SHA-256, MD5
+and contents are in [`docs/DOWNLOAD.md`](docs/DOWNLOAD.md). Read the install
+guide before flashing: [`docs/INSTALL.md`](docs/INSTALL.md) (English),
+[`docs/INSTALL.fr.md`](docs/INSTALL.fr.md) (French) or
+[`docs/INSTALL.es.md`](docs/INSTALL.es.md) (Spanish). The GitHub release `v1`
+carries the notes and hashes; the package itself is not split.
 
 ## Target and base
 
@@ -128,7 +137,12 @@ README.md                     this page
 LICENSE                       GPL-3.0-or-later for scripts and documentation
 manifest/base.json            base package manifest (URLs, hashes, zip layout)
 docs/BASE.md                  base package: download, layout, hashes, Range method
-docs/DOWNLOAD.md              v1 download, GoFile link, hashes, contents, TWRP steps
+docs/DOWNLOAD.md              v1 download, GoFile link, hashes, contents, short TWRP steps
+docs/INSTALL.md               TWRP install guide (English)
+docs/INSTALL.fr.md            TWRP install guide (French)
+docs/INSTALL.es.md            TWRP install guide (Spanish)
+docs/FIRST-BOOT-CHECK.md      log collection and first-boot checks (TWRP / adb)
+docs/ROUTE.md                 proven / not proven in v1, honest boot probability 20–25 %
 docs/ZIP.txt                  machine-readable v1 zip fields (size, SHA-256, MD5, URL)
 docs/STATE.md                 project state, decisions, risks, next steps (English)
 docs/SOURCES.md               provenance: Miguel's ColorOS 16.0.5 x1s port,
@@ -229,13 +243,19 @@ lpmake method). Full list with links and licences:
   E3003 before any write; install-logical backs up then refuses a missing
   super device with code 42; full super route on a 1 MiB fixture zip backs up,
   writes, reads back and exits 0).
-- Known risks: `secilc` compilation on device is not run; APEX/linkerconfig
-  mount and VNDK 30 links are unproven; `media.c2` instance mismatch between
-  ColorOS (`software`) and Samsung (`sec_c2`); IMS/radio stack is not
-  integrated; CarrierConfig and fingerprint RROs are not compiled; FOD,
-  display, touch, Wi-Fi, Bluetooth, data, calls, sound and cameras have never
-  been tested. Boot probability is honestly about **10–15 %**, not a
-  measurement. No flash and no boot test were done.
+- Static checks done off-device: host `secilc` 3.12 compiles the v1 policy with
+  the Android 17 init arguments (rc 0, `reports/secilc-v1.log`); VNDK 30 APEX
+  and `ro.vndk.version=30` match `linkerconfig` 17; `media.c2` gives no VINTF
+  error. See [`reports/VERIF-STATIQUE-v1.md`](reports/VERIF-STATIQUE-v1.md).
+- Known risks: on-device ARM64 `secilc` and runtime SELinux denials are unproven;
+  APEX signature check and mount `/apex/com.android.vndk.v30` are unproven;
+  v1 fails `verifyBuildAtBoot` on sepolicy 30.0 and vendor-ndk 30 (cosmetic
+  logcat and non-blocking “internal problem” dialog; fix
+  `hw/vintf/fix-vintf-check.sh` is not in v1 and will be in the next version);
+  IMS/radio stack is not integrated; CarrierConfig and fingerprint RROs are not
+  compiled; FOD, display, touch, Wi-Fi, Bluetooth, data, calls, sound and
+  cameras have never been tested. Boot probability is honestly about
+  **20–25 %**, not a measurement. No flash and no boot test were done.
 - Flash at your own risk. A bad flash can make the phone unusable.
 
 ## Licence
