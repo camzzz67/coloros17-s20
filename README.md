@@ -9,9 +9,11 @@ Unofficial port of ColorOS 17 (Android 17, SDK 37) to the Samsung Galaxy S20
 - Final package (planned): `ColorOS17-S20.zip`, hosted on GoFile like the other
   ports. It does not exist yet.
 
-Status: foundation and measurement stage. The base package is identified and
-measured; no ROM zip is built and no boot on a phone is recorded. Nothing in
-this repository proves that the port boots.
+Status: foundation, measurement and architecture decision stage. The base
+package is identified and measured, Miguel's ColorOS 16 zip was inspected by
+Range, the hardware layer is selected (`originos7-s20` route) and the `super`
+plan is written. No ROM zip is built and no boot on a phone is recorded.
+Nothing in this repository proves that the port boots.
 
 ## Target and base
 
@@ -68,12 +70,18 @@ README.md                     this page
 LICENSE                       GPL-3.0-or-later for scripts and documentation
 manifest/base.json            base package manifest (URLs, hashes, zip layout)
 docs/BASE.md                  base package: download, layout, hashes, Range method
-docs/SOURCES.md               provenance: Miguel's ColorOS 16.0.5 x1s port,
-                              reuse from originos7-s20, tools and licences
+docs/SOURCES.md               provenance: Miguel's ColorOS 16.0.5 x1s port (zip
+                              entries, hashes, base identity), reuse from
+                              originos7-s20, tools and licences
+docs/ARCHITECTURE.md          hardware layer decision (originos7-s20 route) and
+                              EROFS reading on the 4.19 kernels
+docs/SUPER-PLAN.md            super plan: 15 partitions -> 13, sizes, budget,
+                              trim and Qualcomm/Oplus neutralisation
 reports/MEASURE.md            measurement report (English)
 reports/measure-partitions.tsv  all 66 partitions, sizes, operations
 reports/measure-erofs.tsv     EROFS superblocks per partition
 reports/measure-props.txt     selected properties with the file they come from
+reports/miguel-zip-entries.tsv  Miguel zip central directory (26 entries)
 tools/stream/feed.py          streaming OTA reader: ZIP, payload manifest,
                               partition prefixes (no full zip on disk)
 tools/stream/analyze.py       EROFS sparse-prefix measurement
@@ -85,10 +93,13 @@ tools/stream/README.md        method and commands
 
 - Base: OnePlus 15 EU `CPH2747_17.0.1.203(EX01)`, GMS already present. Keep a
   light GApps set and a light debloat. No CN base.
-- Hardware layer: to be decided after comparing the `originos7-s20` route
-  (Samsung `x1s` vendor/odm + ArtisanKRNL 4.19 + proven TWRP/lpmake tooling)
-  and the `hyperos4-s20` route (LineageOS 24 + HyOS990). The `originos7-s20`
-  route is the preferred candidate. See [`docs/SOURCES.md`](docs/SOURCES.md).
+- Hardware layer: **`originos7-s20` route chosen** (Samsung `x1s` vendor/odm
+  + ArtisanKRNL 4.19 + the `originos7-s20` build/install tooling); the
+  `hyperos4-s20` route (LineageOS 24 + HyOS990) is the reserve. Both 4.19
+  kernels carry the same `fs/erofs` backport (layouts 0–3, feature mask
+  `0x3`); the first build still rebuilds ColorOS images in legacy EROFS
+  layout. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and
+  [`docs/SUPER-PLAN.md`](docs/SUPER-PLAN.md).
 - Camera: target GCam + Open Camera (the native ColorOS camera depends on
   Oplus/Qualcomm and is not reachable), but keep the maximum camera support:
   sensors, VINTF, missing HIDL libraries, sepolicy.
@@ -107,7 +118,8 @@ tools/stream/README.md        method and commands
 Base: OnePlus 15 EU OTA, catalogued by
 [roms.danielspringer.at](https://roms.danielspringer.at/index.php?title=OnePlus_15)
 (release id `59f4f83c738c9d0d84033768`). Reference port: Miguel Barreto
-(`MiguelBarreto7669`), ColorOS 16.0.5 for the S20 series. Hardware and tooling
+(`MiguelBarreto7669`), ColorOS 16.0.5 for the S20 series (zip inspected by
+Range: [`docs/SOURCES.md`](docs/SOURCES.md) §2). Hardware and tooling
 references: `camzzz67/originos7-s20` (ArtisanKRNL, ArtisanROM base, TWRP,
 lpmake method). Full list with links and licences:
 [`docs/SOURCES.md`](docs/SOURCES.md).
