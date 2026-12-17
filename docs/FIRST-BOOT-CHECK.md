@@ -4,6 +4,25 @@ This checklist is for Matt's TWRP test of `ColorOS17-S20.zip` v1. Use it if
 the phone does not start, starts halfway, or starts but something is wrong.
 **v1 has never been booted on a phone**; see [`ROUTE.md`](ROUTE.md).
 
+**Known hard blocker in v1 (boot-flow audit, 2026-12-17):** Android 17
+`netbpfload` requires kernel ≥ 5.4 (25Q2) and ≥ 5.10 (25Q4), but the v1 boot
+kernel is 4.19.325. The expected result is a reboot with
+`bpfloader-failed` or a hang on `wait_for_prop bpf.progs_loaded 1` before
+`zygote-start`; Android should not start. Probability is **≈0 % (0–2 %)**.
+See [`../reports/VERIF-BOOT-v1.md`](../reports/VERIF-BOOT-v1.md). The v1 test
+is only useful to confirm the failure and collect logs. When adb/log is
+available, check:
+
+```sh
+adb shell getprop ro.build.version.sdk_full
+adb shell getprop init.svc.bpfloader
+adb shell getprop init.svc.zygote
+adb logcat -b all -d | grep -E 'NetBpfLoad|requires kernel 5\.(4|10)|bpfloader|bpf.progs_loaded'
+```
+
+In TWRP without adb, look for `bpfloader-failed` or `NetBpfLoad` in pstore,
+`last_kmsg`, `dmesg` and `/tmp/recovery.log` (sections 0–2 below).
+
 ## 0. Before anything: save the logs
 
 `/tmp` is RAM and `/sys/fs/pstore` and last_kmsg can be overwritten on the next
@@ -328,8 +347,16 @@ Remove them from screenshots and log snippets.
 
 ## 8. Known facts so the test is read correctly
 
+- **Hard BPF/kernel blocker in v1**: `netbpfload` (Android 17, from the
+  tethering APEX) requires kernel ≥ 5.4/5.10; the v1 boot kernel is 4.19.325.
+  Expected failure: `bpfloader-failed` reboot or `bpf.progs_loaded` wait before
+  zygote, so no Android boot. This is not fixed by SELinux permissive, rc edits
+  or APEX changes.
 - **VNDK 30 and SELinux mapping 30.0 are in v1**: `/system/apex/com.android.vndk.v30.apex`
-  and `/system/etc/selinux/mapping/30.0.cil` + `30.0.compat.cil`.
+  and `/system/etc/selinux/mapping/30.0.cil` + `30.0.compat.cil`. The APEX
+  signature/key (AOSP `com.android.vndk`), AVB footer + hashtree, manifest
+  version and `minSdkVersion 36 ≤ 37` are verified statically
+  (`../reports/VERIF-BOOT-v1.md`); runtime ARM64 mount is untested.
 - **Host static check**: the policy compiled with `secilc` 3.12 and Android 17
   `init` arguments (rc 0). This was done on the host, not on the phone; see
   [`ROUTE.md`](ROUTE.md).
@@ -339,8 +366,9 @@ Remove them from screenshots and log snippets.
   version.
 - **Not integrated**: IMS/VoLTE stack, CarrierConfig and fingerprint RROs
   (not compiled in v1). Calls/data/FOD may not work.
-- **Boot probability**: about 20–25 %, an estimate, not a measurement. Do not
-  announce that the port boots before Matt's test.
+- **Boot probability**: **≈0 % (0–2 %)**, not a measurement. The `netbpfload`
+  kernel check is deterministic on the 4.19.325 kernel. Do not announce that
+  the port boots before a real boot log exists.
 
 ## Links
 

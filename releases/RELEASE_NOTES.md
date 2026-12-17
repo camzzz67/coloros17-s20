@@ -3,9 +3,9 @@
 **State: published as v1 (2026-12-17).** Branding: **for x1s by tt:@flobrg59**.
 This is the first flashable package of the ColorOS 17 port for the Samsung
 Galaxy S20 `x1s` (SM-G981B / SM-G980F). **No phone was flashed and no boot was
-tested. The honest probability of booting is about 20–25 % after the static
-checks; this is an estimate, not a measurement.** All package values below come
-from the built zip and its streaming verification.
+tested. The honest probability of booting is about 0–2 % (effectively zero)
+after the boot-flow audit; this is an estimate, not a measurement.** All
+package values below come from the built zip and its streaming verification.
 
 > Static-verification update (2026-12-17, same day): host `secilc` 3.12
 > compiles the v1 policy (rc 0); VNDK 30/linkerconfig is statically coherent;
@@ -18,6 +18,13 @@ from the built zip and its streaming verification.
 > [`../docs/INSTALL.fr.md`](../docs/INSTALL.fr.md),
 > [`../docs/INSTALL.es.md`](../docs/INSTALL.es.md); diagnostics:
 > [`../docs/FIRST-BOOT-CHECK.md`](../docs/FIRST-BOOT-CHECK.md).
+
+> Boot-flow audit update (2026-12-17, later round): a deterministic hard
+> blocker was found before zygote: Android 17 `netbpfload` requires kernel
+> 5.4/5.10, while the v1 boot kernel is 4.19.325. The VNDK 30 APEX is
+> statically mountable (AOSP `com.android.vndk` key, AVB footer + hashtree,
+> manifest v1, `minSdkVersion 36 ≤ 37`). No v2 was built; the v1 zip is
+> unchanged. See [`../reports/VERIF-BOOT-v1.md`](../reports/VERIF-BOOT-v1.md).
 
 ## Release fields
 
@@ -125,17 +132,29 @@ them.
 
 ## Honest boot probability and known risks
 
-**Probability of booting: about 20–25 %** (revised from 10–15 % after the
-static checks; see [`docs/ROUTE.md`](../docs/ROUTE.md)). This is a reasoned
+**Probability of booting: ≈0 % (0–2 %)** (revised down after the boot-flow
+audit; see [`docs/ROUTE.md`](../docs/ROUTE.md) and
+[`reports/VERIF-BOOT-v1.md`](../reports/VERIF-BOOT-v1.md)). This is a reasoned
 estimate, not a measurement. The main points:
+
+- **Hard kernel/BPF blocker (v1)**: ColorOS 17's tethering APEX runs
+  `netbpfload`, which requires kernel ≥ 5.4 (25Q2) and ≥ 5.10 (25Q4); the v1
+  boot kernel is 4.19.325. It exits with `Android 25Q2 requires kernel 5.4.`
+  before loading BPF programs; init either reboots with `bpfloader-failed` or
+  waits forever on `bpf.progs_loaded=1` before `zygote-start`. The v1 package
+  cannot reach Android on this kernel; a newer kernel is required, and no v2
+  was built.
 
 - **SELinux**: mapping 30.0 is in v1 and host `secilc` 3.12 compiles the policy
   with the Android 17 init arguments (rc 0). On-device ARM64 `secilc` and
   runtime denials under enforcing are still unproven.
 - **APEX / linkerconfig**: the VNDK 30 APEX sits in `/system/apex`, vendor sets
-  `ro.vndk.version=30`, and manifest/lists match linkerconfig 17; mounting
-  `/apex/com.android.vndk.v30` and the signature check on the phone are
-  unproven.
+  `ro.vndk.version=30`, and manifest/lists match linkerconfig 17. The embedded
+  AOSP `com.android.vndk` key, AVB `SHA256_RSA4096` footer + hashtree, manifest
+  version 1 and `minSdkVersion 36 ≤ 37` are verified statically
+  (`reports/VERIF-BOOT-v1.md`); preinstalled APEXes use embedded `apex_pubkey`
+  (no `/system/etc/security/apex` required). Only the runtime ARM64 mount and
+  SELinux access remain unproven.
 - **`media.c2`**: no VINTF error; framework `software` and vendor `sec_c2` are
   in separate manifests and `libvintf` 17 does not call HAL presence checks.
 - **VINTF cosmetic failure**: v1 logs `verifyBuildAtBoot` errors on sepolicy

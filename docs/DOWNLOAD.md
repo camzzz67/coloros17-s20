@@ -182,16 +182,28 @@ page is English.
 
 ## Honest boot probability and known risks
 
-**Probability of booting: about 20–25 %** (revised up from 10–15 % after the
-static checks; see [`ROUTE.md`](ROUTE.md)). This is an estimate, not a
-measurement. The main points:
+**Probability of booting: ≈0 % (0–2 %)** (revised down after the boot-flow
+audit; see [`ROUTE.md`](ROUTE.md) and
+[`../reports/VERIF-BOOT-v1.md`](../reports/VERIF-BOOT-v1.md)). This is an
+estimate, not a measurement. The main points:
+
+- **Hard kernel/BPF blocker (v1)**: Android 17 `netbpfload` from the ColorOS
+  tethering APEX requires kernel ≥ 5.4 (25Q2) and ≥ 5.10 (25Q4); the v1 boot
+  kernel is 4.19.325. `netbpfload` exits before loading BPF programs, `init`
+  reboots with `bpfloader-failed` or hangs on `bpf.progs_loaded=1` before
+  `zygote-start`. The v1 package cannot reach Android on this kernel; no v2
+  was built.
 
 - **SELinux**: mapping 30.0 is in v1 and the policy compiles off-device with
   host `secilc` 3.12 using the Android 17 init arguments (rc 0). On-device
   ARM64 `secilc` and runtime denials under enforcing are still unproven.
 - **APEX / linkerconfig**: VNDK 30 APEX is in `/system/apex` and the vendor
   sets `ro.vndk.version=30`; manifest, lists and linkerconfig paths are
-  statically coherent. Mount and signature check on the phone are unproven.
+  statically coherent. The embedded AOSP `com.android.vndk` key, AVB
+  `SHA256_RSA4096` footer + hashtree and `minSdkVersion 36 ≤ 37` were verified
+  statically (`reports/VERIF-BOOT-v1.md`); only the runtime ARM64 mount and
+  SELinux access remain unproven. Preinstalled APEXes are verified with their
+  embedded `apex_pubkey` (no `/system/etc/security/apex` needed).
 - **`media.c2`**: no VINTF error; the framework `software` and vendor `sec_c2`
   fragments live in separate manifests and `libvintf` 17 does not call HAL
   presence checks.
