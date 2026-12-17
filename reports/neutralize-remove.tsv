@@ -1,0 +1,90 @@
+category	partition	path_or_name	action	reason
+vintf	product	/product/etc/vintf/manifest/vendor.qti.qvirt-service.xml	remove	vendor.qti.qvirt AIDL HAL absent
+vintf	system_ext	/system_ext/etc/vintf/manifest/atcmdfwd-saidl.xml	remove	QTI HAL manifest absent from Samsung vendor
+vintf	system_ext	/system_ext/etc/vintf/manifest/vendor.qti.hardware.sigma_miracast.xml	remove	QTI HAL manifest absent from Samsung vendor
+vintf	system_ext	/system_ext/etc/vintf/manifest/vendor.qti.hardware.sigma_miracast_aidl.xml	remove	QTI HAL manifest absent from Samsung vendor
+vintf	system_ext	/system_ext/etc/vintf/manifest/vendor.qti.qccsyshal_aidl-service.xml	remove	QTI HAL manifest absent from Samsung vendor
+vintf	system_ext	/system_ext/etc/vintf/manifest/vendor.qti.qesdsys.service.xml	remove	QTI HAL manifest absent from Samsung vendor
+package	system_ext	/system_ext/app/QtiTelephonyService	remove candidate	QTI/Qualcomm package; HAL/service absent
+package	system_ext	/system_ext/app/SubsysPlugins_plugin_AppSense	remove candidate	QTI/Qualcomm package; HAL/service absent
+package	system_ext	/system_ext/app/SubsysPlugins_plugin_BorderPreSearch	remove candidate	QTI/Qualcomm package; HAL/service absent
+package	system_ext	/system_ext/app/SubsysPlugins_plugin_CellMap	remove candidate	QTI/Qualcomm package; HAL/service absent
+package	system_ext	/system_ext/app/SubsysPlugins_plugin_CellularQoe	remove candidate	QTI/Qualcomm package; HAL/service absent
+package	system_ext	/system_ext/app/SubsysPlugins_plugin_MotionSense	remove candidate	QTI/Qualcomm package; HAL/service absent
+package	system_ext	/system_ext/app/SubsysPlugins_plugin_WifiQoe	remove candidate	QTI/Qualcomm package; HAL/service absent
+package	system_ext	/system_ext/priv-app/SubsysInterfacePlugin	remove candidate	QTI/Qualcomm package; HAL/service absent
+package	system_ext	/system_ext/app/SubsystemApp	remove candidate	QTI/Qualcomm package; HAL/service absent
+package	system_ext	/system_ext/priv-app/WfdService	remove candidate	QTI/Qualcomm package; HAL/service absent
+package	system_ext	/system_ext/app/QCC	remove candidate	QTI/Qualcomm package; HAL/service absent
+package	system_ext	/system_ext/priv-app/com.qualcomm.location	remove candidate	QTI/Qualcomm package; HAL/service absent
+package	system_ext	/system_ext/app/atfwd	remove candidate	QTI/Qualcomm package; HAL/service absent
+package	system_ext	/system_ext/priv-app/OplusNearComm	remove candidate	Oplus hardware-dependent package; vendor HAL absent
+package	system_ext	/system_ext/priv-app/OplusNrMode	remove candidate	Oplus hardware-dependent package; vendor HAL absent
+package	system_ext	/system_ext/priv-app/OplusVirtualComm	remove candidate	Oplus hardware-dependent package; vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/com.qti.dpmframework.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/com.qti.location.sdk.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/com.qti.qcc.vendor_qcc.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/com.qualcomm.location.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/com.qualcomm.qmapbridge.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/com.qualcomm.qti.VENDORSSGTZD.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/com.qualcomm.qti.imscmservice-V2.0-java.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/com.qualcomm.qti.imscmservice-V2.1-java.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/com.qualcomm.qti.imscmservice-V2.2-java.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/com.qualcomm.qti.izattools.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/com.wapi.wapicertstore-qcom.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/embms-noship_product_privapp_permissions_qti.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/privapp-permissions-com.qualcomm.location.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/privapp-permissions-qti-system-ext.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/qti_libpermissions.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/qti_permissions.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/qti_telephony_hidl_wrapper.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/qti_telephony_utils.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/telephony_system-ext_privapp-permissions-qti.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/wfd-system-ext-privapp-permissions-qti.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor.qti.hardware.c2pa-V1-java.xml	remove candidate	QTI/Qualcomm permission; HAL absent
+permission	system_ext	/system_ext/etc/permissions/oplus-subsys-tool.xml	remove candidate	Oplus feature permission; review with Oplus apps
+permission	system_ext	/system_ext/etc/permissions/oplus-subsystem-service.xml	remove candidate	Oplus feature permission; review with Oplus apps
+permission	system_ext	/system_ext/etc/permissions/oplus-smart-sidebar.xml	remove candidate	Oplus feature permission; review with Oplus apps
+permission	system_ext	/system_ext/etc/permissions/oplus-feature-systemui-listen-state-from-playstore.xml	remove candidate	Oplus feature permission; review with Oplus apps
+permission	system_ext	/system_ext/etc/permissions/com.oplus.features_config.xml	remove candidate	Oplus feature permission; review with Oplus apps
+permission	system_ext	/system_ext/etc/permissions/com.oplus.features_secrecy.xml	remove candidate	Oplus feature permission; review with Oplus apps
+permission	system_ext	/system_ext/etc/permissions/privapp-permissions-oplus-common-ext.xml	remove candidate	Oplus feature permission; review with Oplus apps
+permission	system_ext	/system_ext/etc/permissions/privapp-permissions-oplus-common.xml	remove candidate	Oplus feature permission; review with Oplus apps
+permission	system_ext	/system_ext/etc/permissions/privapp-permissions-oplus-export.xml	remove candidate	Oplus feature permission; review with Oplus apps
+permission	system_ext	/system_ext/etc/permissions/oplus.system.features_multimedia.xml	remove candidate	Oplus feature permission; review with Oplus apps
+permission	system_ext	/system_ext/etc/permissions/oplus_feature_multiapp.xml	remove candidate	Oplus feature permission; review with Oplus apps
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-biometrics-fido.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-biometrics-fido2.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-biometrics-fingerprintpay.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-charger.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-cryptoeng.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-engineer.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-keymint.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-misc.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-oplusSensor.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-pogo_keyboard.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-riskdetect.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-rpmh.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-stability-oproject.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-touch.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-transmessage-aidl.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-transmessage.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	system_ext	/system_ext/etc/permissions/vendor-oplus-hardware-weaver.xml	remove candidate	Oplus hardware permission; Samsung vendor HAL absent
+permission	product	/product/etc/permissions/qti_telephony_hidl_wrapper_prd.xml	remove candidate	QTI permission; HAL absent
+permission	product	/product/etc/permissions/qti_telephony_utils_prd.xml	remove candidate	QTI permission; HAL absent
+permission	product	/product/etc/permissions/telephony_product_privapp-permissions-qti.xml	remove candidate	QTI permission; HAL absent
+permission	product	/product/etc/permissions/vendor.qti.hardware.data.connectionaidl-V1-java.xml	remove candidate	QTI permission; HAL absent
+permission	system	/system/etc/permissions/privapp-permissions-qti.xml	remove candidate	QTI permission; HAL absent
+permission	system	/system/etc/permissions/platform-oplus.xml	review	Oplus framework permission; keep until Oplus apps are tested
+permission	system	/system/etc/permissions/privapp-permissions-oplus.xml	review	Oplus framework permission; keep until Oplus apps are tested
+permission	product	/product/etc/permissions/UimGba.xml	review	telephony/IMS; keep until Samsung IMS is tested
+permission	product	/product/etc/permissions/UimGbaManager.xml	review	telephony/IMS; keep until Samsung IMS is tested
+permission	product	/product/etc/permissions/UimService.xml	review	telephony/IMS; keep until Samsung IMS is tested
+permission	product	/product/etc/permissions/lpa.xml	review	telephony/IMS; keep until Samsung IMS is tested
+permission	product	/product/etc/permissions/ims_ext_common.xml	review	telephony/IMS; keep until Samsung IMS is tested
+permission	product	/product/etc/permissions/com.android.imsserviceentitlement.xml	review	telephony/IMS; keep until Samsung IMS is tested
+permission	system_ext	/system_ext/etc/permissions/android.hardware.telephony.gsm.xml	review	telephony/IMS; keep until Samsung IMS is tested
+permission	system_ext	/system_ext/etc/permissions/android.hardware.telephony.ims.xml	review	telephony/IMS; keep until Samsung IMS is tested
+permission	system_ext	/system_ext/etc/permissions/com.android.carrierconfig.xml	review	telephony/IMS; keep until Samsung IMS is tested
+permission	system_ext	/system_ext/etc/permissions/vendor.qti.imsdatachannel.xml	review	telephony/IMS; keep until Samsung IMS is tested
+permission	system_ext	/system_ext/etc/permissions/vendor.qti.imsdcservice.xml	review	telephony/IMS; keep until Samsung IMS is tested

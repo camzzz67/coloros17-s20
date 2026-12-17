@@ -1,0 +1,20 @@
+partition	rc_path	service_name	executable	action	reason
+product	/product/etc/init/vendor.qti.qvirt-service.rc	vendor.qvirtservice	/product/bin/vendor.qti.qvirt-service	rename .rc.disabled	QTI qvirt HAL; absent from Samsung vendor
+product	/product/etc/init/vendor.qti.qvirt-service_rs.rc	vendor.qvirtservice_rs	/product/bin/vendor.qti.qvirt-service_rs	rename .rc.disabled	QTI qvirt HAL; absent from Samsung vendor
+product	/product/etc/init/init.qti.display.rc	vendor_sys_qti_display	/product/bin/init.qti.display.sh	rename .rc.disabled	QTI display script; Qualcomm display nodes absent
+product	/product/etc/init/init.oplus.nandswap.rc	init.oplus.nandswap_post-fs-data.sh; init.oplus.nandswap.sh	/product/bin/init.oplus.nandswap.sh	rename .rc.disabled	Oplus nandswap; needs /odm/etc/nandswap.cfg absent from Samsung odm; not a HAL
+product	/product/etc/init/init.aging.anti.ddr.rc	rf_ddr_aging_sys	/system/bin/sh /system/bin/init.oplus.rf_ddr_aging.sh	review (disabled by default)	Oplus FTM aging service; optional disable
+system_ext	/system_ext/etc/init/com.qualcomm.qti.sigma_miracast@1.0-service.rc	sigmahal; sigmahal64	/system_ext/bin/sigma_miracasthalservice; /system_ext/bin/sigma_miracasthalservice64	rename .rc.disabled	QTI Miracast HAL; absent from Samsung vendor
+system_ext	/system_ext/etc/init/com.qualcomm.qti.sigma_miracast_aidl-service.rc	sigmahal_aidl	/system_ext/bin/sigma_miracasthalservice_aidl	rename .rc.disabled	QTI Miracast AIDL HAL; absent from Samsung vendor
+system_ext	/system_ext/etc/init/vendor.qti.hardware.qccsyshal@1.2-service.rc	qccsyshal@1.2-service	/system/system_ext/bin/qccsyshal@1.2-service	rename .rc.disabled	QTI qccsyshal HAL; absent from Samsung vendor
+system_ext	/system_ext/etc/init/vendor.qti.qccsyshal_aidl-service.rc	qccsyshal_aidl-service	/system_ext/bin/qccsyshal_aidl-service	rename .rc.disabled	QTI qccsyshal AIDL HAL; absent from Samsung vendor
+system_ext	/system_ext/etc/init/init.oplus.rootdir.rc	oplus_sensor_fb	/odm/bin/oplus_sensor_fb	edit: disable service block	Oplus sensor feedback; absent from Samsung odm
+system_ext	/system_ext/etc/init/init.oplus.rootdir.rc	qmi_master_stats_service	/odm/bin/qmi-framework-tests/qmi_master_stats_service	edit: disable service block	QMI test service; absent from Samsung odm
+system_ext	/system_ext/etc/init/init.oplus.debug.rc	wifidriverlog_on; wifidriverlog_off; wifidriverlog_always_on	/vendor/bin/cnss_diag	edit: disable service blocks	Qualcomm Wi-Fi diag; absent from Samsung vendor
+system_ext	/system_ext/etc/init/init.oplus.debug.rc	sensorAdspLogOn; sensorSlpiLogOn; ssrSlpiDump	/odm/bin/oplus_sensor_ssr	edit: disable service blocks	Oplus sensor SSR; absent from Samsung odm
+system_ext	/system_ext/etc/init/init.oplus.video.rc	videologqcomc2on; videologqcomc2off	/system/system_ext/bin/debugvideo_common.sh	review	QCOM C2 debug; script exists
+system_ext	/system_ext/etc/init/init.otranslator.zygote.rc	zygote_tango	/system/bin/app_process32	review	binary absent; gated by Oplus vendor props
+system_ext	/system_ext/etc/init/init.sys.oplus.mem.rc	mem_test_tools	/system_ext/bin/mem_test_tools	review	binary absent
+system_ext	/system_ext/etc/init/init.sys.oplus.connectivity.rc	rusWifiFileTransfer; rusWifiBootCheck; rusWifiObjsUpgrade	/system_ext/bin/init.sys.oplus.wifi.RusUpgrade.sh	review	binary absent
+system_ext	/system_ext/etc/init/wfdservice.rc	wfdservice	/system_ext/bin/wfdservice	review	binary absent; wfdservice64 exists
+system	/system/etc/init/hw/init.rc	(none)	imports /vendor/etc/init/hw/init.${ro.hardware}.rc	keep	generic init; Samsung vendor rc is the intended source
