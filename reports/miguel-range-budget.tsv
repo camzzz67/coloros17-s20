@@ -1,0 +1,6 @@
+entry	entry_offset	fetched_compressed	raw_prefix
+boot.img	2397263	44861440	-
+dtbo.img	47258741	1115448	-
+vendor.new.dat.br	4871714639	50331648	62197662
+product.new.dat.br	48377063	25165824	31717126
+system.new.dat.br	1431009833	83886080	107502635

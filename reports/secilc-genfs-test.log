@@ -1,0 +1,2 @@
+Test hors chemin init: ajout des fichiers genfs 202504/202604/202704 (non passes par init, car get_genfs_labels_version()=202404 par defaut et plat_sepolicy_genfs_202404.cil absent).
+--- compile-genfs.log (3 fichiers) ---

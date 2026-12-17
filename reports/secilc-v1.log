@@ -1,0 +1,8 @@
+Commande equivalente a celle de /system/bin/init (AOSP 17 selinux.cpp), secilc Debian 3.12 x86_64
+Repertoire de travail: work/pol (extraction v1 system/system_ext/product/vendor)
+Fichiers: system/plat_sepolicy.cil, system/30.0.cil, system/30.0.compat.cil, system_ext/system_ext_sepolicy.cil, product/product_sepolicy.cil, vendor/plat_pub_versioned.cil, vendor/vendor_sepolicy.cil
+Pas de system_ext/mapping/30.0.cil, pas de system_ext/30.0.compat.cil, pas de product/mapping/30.0.cil, pas de odm/etc/selinux/odm_sepolicy.cil, pas de system/plat_sepolicy_genfs_202404.cil
+$ LD_LIBRARY_PATH=/workspace/chats/a2a192d9f2d9facb558dfd88/work/pol/../secilc/usr/lib/x86_64-linux-gnu ../secilc/usr/bin/secilc system/plat_sepolicy.cil -m -M true -G -N -v -c 30 system/30.0.cil -o policy-v1-exact.bin -f /dev/null system/30.0.compat.cil system_ext/system_ext_sepolicy.cil product/product_sepolicy.cil vendor/plat_pub_versioned.cil vendor/vendor_sepolicy.cil
+exit=0
+sortie: 1802267 octets, sha256=69ed969e64057eb1067524e3d06f6a0845448a25013cee9cfede92f6385e6e79
+--- log stdout/stderr ---
