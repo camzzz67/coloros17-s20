@@ -1,0 +1,6 @@
+persist.vendor.fingerprint.sensor_type=ultrasonic
+ro.vendor.fingerprint.type=udfps
+ro.vendor.fingerprint.sensor_location=540|1723|126
+persist.vendor.fingerprint.optical.iconlocation=902
+persist.vendor.fingerprint.optical.iconsize=252
+persist.vendor.fingerprint.optical.iconnumber=1

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Matrice de compatibilité framework pour target-level 4.
+
+  Le vendor Samsung x1s (API 30) déclare :
+    <manifest version="2.0" type="device" target-level="4">
+  dans /vendor/etc/vintf/manifest.xml.
+
+  ColorOS 17 fournit des matrices 202404, 202504, 202604, 6.android17, 7, 8
+  et device.xml, mais aucune matrice avec level="4". Sans matrice de niveau 4,
+  checkvintf ne trouve aucune matrice framework pour le niveau 4 du vendor
+  ("Cannot find framework matrix at FCM version 4") : les matrices sans
+  level sont affectées au niveau du device trop tard, dans combine().
+
+  Cette matrice est volontairement vide : aucun <hal>, <kernel> ni <sepolicy>.
+  Elle ne peut donc pas ajouter d'exigence sur le vendor. Elle laisse le
+  vendor à target-level="4" (ne pas élever le niveau).
+
+  Source du modèle : camzzz67/originos7-s20 hw/vintf/compatibility_matrix.4.xml
+  (GPL-3.0-or-later), adapté au système ColorOS 17.
+  Non vérifié sur téléphone : aucun boot x1s avec cette matrice n'est prouvé.
+-->
+<compatibility-matrix version="1.0" type="framework" level="4">
+</compatibility-matrix>

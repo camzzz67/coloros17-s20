@@ -1,0 +1,6 @@
+# Branding About phone / numero de build - ColorOS 17 sur x1s.
+# Copie de reference : hw/ui/branding/module/system.prop
+# Ne pas ajouter ro.build.version.oplusrom.display ici : il porte la ligne
+# "ColorOS 17.0.1" et n'est pas la source du nom du developpeur.
+ro.build.display.id=for x1s by tt:@flobrg59
+ro.build.display.id.show=for x1s by tt:@flobrg59

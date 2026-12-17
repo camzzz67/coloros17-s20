@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Déclare le capteur d'empreinte du Samsung S20 (HIDL 2.1, classe 3/strong).
+  Une seule entrée : 0:2:15. Ne pas ajouter de visage/iris ici.
+-->
+<resources>
+    <string-array name="config_biometric_sensors" translatable="false">
+        <item>0:2:15</item>
+    </string-array>
+</resources>

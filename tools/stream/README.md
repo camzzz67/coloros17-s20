@@ -64,6 +64,21 @@ stock images it produced were used for the final rebuilds of `system`,
 `system_ext`, `product`, `my_product`, `my_stock`, `my_region`, `my_manifest`,
 `my_engineering`, `my_heytap`, `my_carrier` and `my_bigball`.
 
+`erofs_range.py` reads EROFS partitions directly over HTTP Range requests from
+the OTA (`OTA_CHECK` URL, payload manifest in memory). It keeps only a small
+operation cache and exposes `listdir`, `lookup`, `get` and `stat` on any
+partition, so files and directory listings can be inspected without storing a
+full image or rebuilding a tree:
+
+```sh
+export OTA_CHECK="$(cat /tmp/ota_url.txt)"
+python3 tools/stream/erofs_range.py list system /system/etc/vintf
+python3 tools/stream/erofs_range.py get system /system/etc/vintf/manifest.xml /tmp/manifest.xml
+```
+
+It was used for the static ColorOS 17 -> x1s analysis (`docs/`, `reports/`):
+raw EROFS reads over Range only, no partition image written.
+
 ## Requirements
 
 - `python3` (standard library only), `zstd`, `curl`, `truncate`

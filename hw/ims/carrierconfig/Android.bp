@@ -1,0 +1,14 @@
+// RRO overlay for French carrier configuration on the ColorOS 17 on Galaxy S20 (x1s) port.
+//
+// The target package is the AOSP carrier config provider. Confirm the name on
+// the ColorOS 17 image before building:
+//   adb shell pm list packages | grep -i carrierconfig
+
+runtime_resource_overlay {
+    name: "CarrierConfigFranceOverlay",
+    sdk_version: "current",
+    product_specific: true,
+    certificate: "platform",
+    manifest: "AndroidManifest.xml",
+    resource_dirs: ["res"],
+}

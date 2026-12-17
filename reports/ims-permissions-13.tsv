@@ -1,0 +1,15 @@
+partition	path	decision	target	evidence	justification
+system	/system/etc/permissions/platform-oplus.xml	keep	permission Oplus system_ai	Permission com.oplus.permission.ai.AI_PATH_READ_WRITE mappee sur gid system_ai ; pas de dependance HAL	Fichier system leger ; retirer casserait les apps Oplus utilisant ce gid
+system	/system/etc/permissions/privapp-permissions-oplus.xml	keep	73 packages prives Oplus	73 blocs privapp-permissions presents dans le XML	Necessaire aux permissions des apps privees Oplus restantes ; sans lui erreurs de permissions/CTS
+product	/product/etc/permissions/UimGba.xml	keep	uimgbalibrary.jar	Library file=/product/framework/uimgbalibrary.jar ; jar present 8394 B	Necessaire a UIM GBA si utilise ; jar present
+product	/product/etc/permissions/UimGbaManager.xml	keep	uimgbamanagerlibrary.jar	Library file=/product/framework/uimgbamanagerlibrary.jar ; jar present 7142 B ; depend de UimGba garde	Dependance UimGba gardee ; jar present
+product	/product/etc/permissions/UimService.xml	remove	uimservicelibrary.jar	Dependency=qti-telephony-hidl-wrapper-prd ; XML qti_telephony_hidl_wrapper_prd.xml retire ; HAL QTI UIM absent	Dependance cassee + HAL QTI UIM absent du vendor Samsung
+product	/product/etc/permissions/com.android.imsserviceentitlement.xml	keep	com.android.imsserviceentitlement	Privapp permissions READ_PRIVILEGED_PHONE_STATE et MODIFY_PHONE_STATE ; ImsServiceEntitlement.apk present 6793924 B	Utile au provisionnement IMS/VoLTE ; app presente
+product	/product/etc/permissions/ims_ext_common.xml	keep	ims-ext-common.jar	Library file=/product/framework/ims-ext-common.jar ; jar present 205998 B	Bibliotheque commune IMS presente
+product	/product/etc/permissions/lpa.xml	remove	uimlpalibrary.jar	Library file=/product/framework/uimlpalibrary.jar ; fichier ABSENT de l'OTA	XML mort ; bibliotheque cible absente
+system_ext	/system_ext/etc/permissions/android.hardware.telephony.gsm.xml	keep	features GSM/telecom	Features android.hardware.telephony, android.software.telecom, radio.access, subscription, gsm, calling, data, messaging	Necessaire pour exposer la telephonie GSM/telecom
+system_ext	/system_ext/etc/permissions/android.hardware.telephony.ims.xml	keep	android.hardware.telephony.ims	Feature android.hardware.telephony.ims	A garder pour IMS ; ne bloque pas le boot sans stack IMS
+system_ext	/system_ext/etc/permissions/com.android.carrierconfig.xml	keep	com.android.carrierconfig	Privapp permissions READ_PRIVILEGED_PHONE_STATE, MODIFY_PHONE_STATE, WRITE_SECURE_SETTINGS ; CarrierConfig.apk present 308591 B	Indispensable au RRO CarrierConfig FR
+system_ext	/system_ext/etc/permissions/vendor.qti.imsdatachannel.xml	remove	stack QTI imsdatachannel	Jar vendor.qti.imsdatachannel.jar present mais service QTI/HAL QTI absent du vendor Samsung	Stack QTI IMS data channel non supportee par Samsung
+system_ext	/system_ext/etc/permissions/vendor.qti.imsdcservice.xml	remove	stack QTI imsdcservice	Jar vendor.qti.ims.datachannelservice-V3-java.jar present mais service QTI/HAL QTI absent	Meme stack QTI data channel sans HAL QTI cote Samsung
+TOTAL	9 keep / 4 remove				13 permissions tranchees

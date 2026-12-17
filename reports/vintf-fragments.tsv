@@ -1,0 +1,22 @@
+partition	path	role	hal_entries	hal_names	stock_action	final_status	reason
+system	/system/etc/vintf/manifest.xml	manifest	13	android.frameworks.sensorservice; android.hidl.memory; android.system.net.netd; android.system.wifi.keystore; netutils-wrapper; vendor.oplus.hardware.commondcs; vendor.oplus.hardware.hummingbird; vendor.oplus.hardware.oplusSensor; vendor.oplus.hardware.osense.client; vendor.oplus.hardware.urcc; vendor.qti.hardware.qccsyshal; vendor.qti.hardware.systemhelper	keep	kept	Manifest framework ColorOS v9.0 ; services cote system, pas une exigence vendor
+system	/system/etc/vintf/manifest/android.frameworks.stats-service.xml	fragment	1	android.frameworks.stats	keep	kept	Fragment system restant ; framework
+system	/system/etc/vintf/manifest/android.system.keystore2-service.xml	fragment	1	android.system.keystore2	keep	kept	Fragment system restant ; framework
+system	/system/etc/vintf/manifest/android.system.net.netd-service.xml	fragment	1	android.system.net.netd	keep	kept	Fragment system restant ; framework
+system	/system/etc/vintf/manifest/android.system.suspend-service.xml	fragment	1	android.system.suspend	keep	kept	Fragment system restant ; framework
+system	/system/etc/vintf/manifest/android.system.vold-service.xml	fragment	1	android.system.vold	keep	kept	Fragment system restant ; framework
+system	/system/etc/vintf/manifest/manifest_android.frameworks.cameraservice.service.xml	fragment	2	android.frameworks.cameraservice.service (HIDL 2.2 + AIDL 3)	keep	kept	Framework cameraservice ; HIDL 2.2 + AIDL 3
+system	/system/etc/vintf/manifest/manifest_media_c2_software.xml	fragment	2	android.hardware.media.c2 (software HIDL 1.2 + AIDL 2)	keep	kept	Conflit de nom avec vendor Samsung sec_c2 ; instances differentes, a verifier au boot
+system	/system/etc/vintf/manifest/manifest_services_android.frameworks.devicestate.xml	fragment	1	android.frameworks.devicestate	keep	kept	Fragment system restant ; framework
+system	/system/etc/vintf/manifest/manifest_services_android.frameworks.location.xml	fragment	1	android.frameworks.location.altitude	keep	kept	Fragment system restant ; framework
+system	/system/etc/vintf/manifest/manifest_services_android.frameworks.vibrator.xml	fragment	1	android.frameworks.vibrator	keep	kept	Fragment system restant ; framework
+system_ext	/system_ext/etc/vintf/manifest.xml	manifest	2	android.hidl.manager; android.hidl.token	keep	kept	Manifest system_ext ColorOS
+system_ext	/system_ext/etc/vintf/manifest/android.hidl.allocator@1.0-service.xml	fragment	1	android.hidl.allocator	keep	kept	IAllocator/ashmem ; fragment restant
+system_ext	/system_ext/etc/vintf/manifest/manifest_mosey.xml	fragment	1	com.google.android.moseyservice	keep	kept	IMoseyService AIDL ; fragment restant
+system_ext	/system_ext/etc/vintf/manifest/atcmdfwd-saidl.xml	fragment	1	vendor.qti.hardware.radio.atcmdfwd	remove	removed	HAL QTI atcmdfwd absent du vendor Samsung
+system_ext	/system_ext/etc/vintf/manifest/vendor.qti.hardware.sigma_miracast.xml	fragment	1	vendor.qti.hardware.sigma_miracast	remove	removed	HAL QTI miracast absent du vendor Samsung
+system_ext	/system_ext/etc/vintf/manifest/vendor.qti.hardware.sigma_miracast_aidl.xml	fragment	1	vendor.qti.hardware.sigma_miracast_aidl	remove	removed	HAL QTI miracast AIDL absent du vendor Samsung
+system_ext	/system_ext/etc/vintf/manifest/vendor.qti.qccsyshal_aidl-service.xml	fragment	1	vendor.qti.qccsyshal_aidl	remove	removed	HAL QTI qccsyshal AIDL absent du vendor Samsung
+system_ext	/system_ext/etc/vintf/manifest/vendor.qti.qesdsys.service.xml	fragment	1	vendor.qti.qesdsys	remove	removed	HAL QTI qesdsys absent du vendor Samsung
+product	/product/etc/vintf/manifest/vendor.qti.qvirt-service.xml	fragment	1	vendor.qti.qvirt	remove	removed	HAL QTI qvirt absent du vendor Samsung
+TOTAL				35		kept=29 removed=6	29 entrees restantes

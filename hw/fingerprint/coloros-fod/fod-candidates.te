@@ -1,0 +1,33 @@
+# Règles SELinux candidates pour l'empreinte x1s sur ColorOS 17.
+# TOUTES COMMENTÉES : ce fichier ne s'applique pas tel quel.
+# Noms de types Samsung non vérifiés sur ce vendor ; ajouter une règle
+# uniquement après un déni `avc: denied` réel (`dmesg`/`logcat`).
+#
+# Ce fichier doit aller dans la politique vendor (le HAL tourne côté vendor),
+# pas dans une image system repackée.
+
+# Framework client du HAL
+# hal_client_domain(system_server, hal_fingerprint)
+# allow system_server hal_fingerprint_default:binder { call transfer };
+
+# Accès HAL à /efs (identité capteur) et /data/vendor/biometrics
+# allow hal_fingerprint_default efs_file:dir r_dir_perms;
+# allow hal_fingerprint_default efs_file:file r_file_perms;
+# allow hal_fingerprint_default vendor_data_file:dir create_dir_perms;
+# allow hal_fingerprint_default vendor_data_file:file create_file_perms;
+
+# TEE / configuration HAL
+# allow hal_fingerprint_default tee_device:chr_file rw_file_perms;
+# allow hal_fingerprint_default vendor_configs_file:dir r_dir_perms;
+# allow hal_fingerprint_default vendor_configs_file:file r_file_perms;
+
+# Écriture du nœud tactile par le service root
+# allow su sysfs_sec_touchscreen:dir r_dir_perms;
+# allow su sysfs_touchscreen_writable:file rw_file_perms;
+# allow su efs_file:dir mounton;
+# allow su labeledfs:filesystem mount;
+
+# Diagnostic :
+#   adb shell dmesg | grep 'avc: denied'
+#   adb shell ls -Z /efs /efs/biometrics /data/vendor/biometrics \
+#                    /vendor/bin/hw/*fingerprint* /sys/class/sec/tsp/cmd
