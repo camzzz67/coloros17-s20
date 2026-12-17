@@ -1,28 +1,41 @@
 # `super.img` build and verification — ColorOS 17 for Galaxy S20 (`x1s`)
 
 Date: 2026-12-17. Status: **13 logical partitions built and verified in a
-9,382,658,048-byte `super.img`; the image was deleted right after verification
-to restore the 2 GiB free-space floor.** No phone was used; no flash was
-performed, and no boot is proven by this report.
+9,382,658,048-byte `super.img`; this build includes the applied `system`
+fixes (VNDK 30 APEX, VINTF matrix 4, SELinux mapping 30.0, branding).**
+No phone was used; no flash was performed, no zip or release was made, and no
+boot is proven by this report. This build supersedes the earlier
+`0e483239…7ecf4a` image (old `system` 853,069,824 B).
 
 ## 1. Build inputs
 
-- 11 ColorOS 17 partitions rebuilt in legacy EROFS (`mkfs.erofs -zlz4hc -E
+- 12 ColorOS 17 partitions rebuilt in legacy EROFS (`mkfs.erofs -zlz4hc -E
   legacy-compress`, `feature_incompat=0`), neutralised where applicable:
   sizes and SHA-256 in [`rebuild-erofs.tsv`](rebuild-erofs.tsv), removals in
   [`neutralize-applied.tsv`](neutralize-applied.tsv).
+  - `system` was rebuilt with the fixes described in
+    [`APPLIED.md`](APPLIED.md): `com.android.vndk.v30.apex` in
+    `/system/apex`, empty VINTF compatibility matrix `level="4"`, SELinux
+    mapping `30.0.cil`/`30.0.compat.cil`, and branding in
+    `system/build.prop`; the existing neutralisation was kept.
+  - `my_stock` was rebuilt trimmed (5 `del-app` packages removed);
+    `system_ext` and `product` were neutralised; the other 9 ColorOS
+    partitions were rebuilt unchanged.
+  - `tools/build/rebuild_one.py` now captures the `meta` command output
+    through a pipe to avoid a fakeroot inode collision on a regular-file
+    stdout; image contents are unchanged.
 - `vendor` and `odm`: Samsung `x1s` `G981BXXSNHYB1` EROFS images from
   `originos7-s20`, copied unchanged, SHA-256 checked before and after the
   write (`1c08aef3…c321a2` and `3036ebe2…c3c8fdad`).
-- `lpmake` command used (same `originos7-s20` budget method):
+- `lpmake` command used (exact EROFS image sizes as partition sizes):
 
 ```sh
 lpmake --device super:9437184000 \
   --metadata-size 65536 --super-name super --metadata-slots 2 \
   --group group_basic:9432989696 \
-  --partition system:readonly:853073920:group_basic \
-  --partition system_ext:readonly:985088000:group_basic \
-  --partition product:readonly:161026048:group_basic \
+  --partition system:readonly:906604544:group_basic \
+  --partition system_ext:readonly:976515072:group_basic \
+  --partition product:readonly:161021952:group_basic \
   --partition vendor:readonly:1072431104:group_basic \
   --partition odm:readonly:540672:group_basic \
   --partition my_product:readonly:3045736448:group_basic \
@@ -37,35 +50,32 @@ lpmake --device super:9437184000 \
 ```
 
 The image was cut to **9,382,658,048 bytes** (device `9,437,184,000` − 52 MiB
-`54,525,952`). `lpmake` allocated the three neutralised partitions at their
-pre-neutralisation rebuilt sizes: `system` +4,096 B, `system_ext`
-+8,572,928 B and `product` +4,096 B. The final EROFS images are smaller; the
-difference is zero padding inside the logical partition ("padding bytes" in
-the table), verified all-zero. `fill_super.py` writes only the image bytes and
-checks the read-back SHA-256.
+`54,525,952`). All partitions are allocated at their exact image size, so
+there is **zero padding** inside every partition; `fill_super.py` writes the
+image bytes and checks the read-back SHA-256.
 
 ## 2. Final partition layout (read back from `lpdumps`)
 
 | Partition | Offset (bytes) | Partition size (bytes) | EROFS image size (bytes) | Padding (bytes) | SHA-256 of image bytes |
 |---|---:|---:|---:|---:|---|
-| `system` | 1,048,576 | 853,073,920 | 853,069,824 | 4,096 | `f5fcb5f34edbe8c7f0cc727bd00b8945b69216185cb433f3615e1c26dbe843c7` |
-| `system_ext` | 854,589,440 | 985,088,000 | 976,515,072 | 8,572,928 | `fb5e9a8fc63f22c21550a16dd681548b53ade1d4a2739f3179610aeb895a667f` |
-| `product` | 1,840,250,880 | 161,026,048 | 161,021,952 | 4,096 | `367c222a2ede388f167d165568c018863b0a85d4cd80ae9cfcef11b0e9721b06` |
-| `vendor` | 2,001,731,584 | 1,072,431,104 | 1,072,431,104 | 0 | `1c08aef3b437d3b0356b958285d6960f85aa331015ad7a425d754dea48c321a2` |
-| `odm` | 3,074,424,832 | 540,672 | 540,672 | 0 | `3036ebe2d5265e24296e4b05bdcd043ae3372d85490efe3be1755d3263c8fdad` |
-| `my_product` | 3,075,473,408 | 3,045,736,448 | 3,045,736,448 | 0 | `b5885e0f137d11919192a039f4c4f535174226a4579004350fe20814f82b362c` |
-| `my_stock` | 6,121,586,688 | 2,623,320,064 | 2,623,320,064 | 0 | `fc1fdb3e0708cba1af22a58421070b9495cbb013b7458a5ce0e8cff6e2de905a` |
-| `my_region` | 8,745,123,840 | 72,994,816 | 72,994,816 | 0 | `b757fe794178581de5458feab9d4c531eb5f1c19d61f33a27fa2f5af431cc50b` |
-| `my_manifest` | 8,818,524,160 | 372,736 | 372,736 | 0 | `55b330ce9e794ed032f40073e922601053a7a2481d5569488437d68bf3fca776` |
-| `my_engineering` | 8,819,572,736 | 20,480 | 20,480 | 0 | `7a3ffe321463acf37745ae39a7291253f10a7aebd4917a11cdbcb74a18cce5d0` |
-| `my_heytap` | 8,820,621,312 | 4,096 | 4,096 | 0 | `a194e358c75a4c9cd16549386cbb765ae9d408020d05a90b9ff5216fe9cd4d81` |
-| `my_carrier` | 8,821,669,888 | 4,096 | 4,096 | 0 | `6587ed1ecbdae9aa424ae73fc0b6beda386a8e55a89f3439a2c6a4638bcd65e7` |
-| `my_bigball` | 8,822,718,464 | 4,096 | 4,096 | 0 | `909451eb179aae86432ff979214a817f12bb941a66f50d143aa5b087e8ffc700` |
+| `system` | 1,048,576 | 906,604,544 | 906,604,544 | 0 | `f5e2b439f6f0a79e18f858e0a493bd1beb06bb8dcc2233160082eb74620ccb8f` |
+| `system_ext` | 908,066,816 | 976,515,072 | 976,515,072 | 0 | `5b05970e5401ac749442172f7bba11f6e1181c702e7b2a9e8b5fb662405bab8c` |
+| `product` | 1,885,339,648 | 161,021,952 | 161,021,952 | 0 | `80db3b93b7675d865a0f6d309905bd0d13d7c866e4c735989d250088cb363a2d` |
+| `vendor` | 2,046,820,352 | 1,072,431,104 | 1,072,431,104 | 0 | `1c08aef3b437d3b0356b958285d6960f85aa331015ad7a425d754dea48c321a2` |
+| `odm` | 3,119,513,600 | 540,672 | 540,672 | 0 | `3036ebe2d5265e24296e4b05bdcd043ae3372d85490efe3be1755d3263c8fdad` |
+| `my_product` | 3,120,562,176 | 3,045,736,448 | 3,045,736,448 | 0 | `577bbd84c4d8074d224e94f61cf4b8d89b0d2f5116d667abf4f2455a1d940a19` |
+| `my_stock` | 6,166,675,456 | 2,623,320,064 | 2,623,320,064 | 0 | `b490fb043ad7bc34f477565d5349482c175c2cb76ae6b3d7f506e6296bac9e47` |
+| `my_region` | 8,790,212,608 | 72,994,816 | 72,994,816 | 0 | `ac250cd67b3cea8b889cbf261dac4ce06e681ea67e7e4c83b0e2b4aebad682c8` |
+| `my_manifest` | 8,863,612,928 | 372,736 | 372,736 | 0 | `908dfa4e2d619e50b3c6e043307c2a59dde9b87d5c66ed589062ab9d849c9664` |
+| `my_engineering` | 8,864,661,504 | 20,480 | 20,480 | 0 | `996fdcc03e07bc7f69b0966dcc9399b52825121aab1d909753a313163575dea0` |
+| `my_heytap` | 8,865,710,080 | 4,096 | 4,096 | 0 | `630eb8f9f147716cb732a9c4e2d83daf6ace127062f13f5947b5f7a50a87ec66` |
+| `my_carrier` | 8,866,758,656 | 4,096 | 4,096 | 0 | `d0e303aecb9d535efb1fb3f50749c0b7320e036d9a53647aaa610b4fcadb79b7` |
+| `my_bigball` | 8,867,807,232 | 4,096 | 4,096 | 0 | `b89a156b8a3754c722f279b942d59d36cee3d692bc00593916389f4a4e036ea1` |
 
-Sum of EROFS image bytes: **8,806,035,456 B (8,398.09 MiB)**. Sum of allocated
-partition sizes: **8,814,616,576 B (8,406.27 MiB)**. Last extent end:
-**8,822,722,560 B** (offset + size of `my_bigball`), including the 1 MiB
-metadata offset and 4 KiB/1 MiB alignment gaps.
+Sum of EROFS image bytes: **8,859,570,176 B (8,449.14 MiB)**. Sum of allocated
+partition sizes: **8,859,570,176 B (8,449.14 MiB)**. Last extent end:
+**8,867,811,328 B** (offset + size of `my_bigball`), including the 1 MiB
+metadata offset and alignment gaps.
 
 ## 3. Verification results
 
@@ -80,35 +90,33 @@ lpdumps-final.txt --expected expected.json --out verify.json`.
 - Block device `super`: size **9,437,184,000 B**; group `group_basic` maximum
   **9,432,989,696 B**; metadata 65,536 B × 2 slots.
 - `super.img` size: **9,382,658,048 B**; full-file SHA-256:
-  **`0e483239f53d1d22685c9e45005f2658fc67eab48a106a35d69ff5ec967ecf4a`**.
-- **Margin:** last extent end 8,822,722,560 B → **559,935,488 B (533.996 MiB)**
-  under the 9,382,658,048 B cut, **614,461,440 B (585.996 MiB)** under the
+  **`64b0139bf25dc911efb27d8a64ee4ffd257c327d866f2c82d7e9e16f969e6d6b`**.
+- **Margin:** last extent end 8,867,811,328 B → **514,846,720 B (490.996 MiB)**
+  under the 9,382,658,048 B cut, **569,372,672 B (542.996 MiB)** under the
   9,437,184,000 B device. Required margin is 52 MiB (54,525,952 B): **OK**.
-  If only the final EROFS image bytes are counted, the theoretical margin is
-  576,622,592 B (549.91 MiB).
+  Counting only the final EROFS image bytes, the theoretical margin is
+  523,087,872 B (498.86 MiB).
 - **Every partition extent** starts with the EROFS magic `e2e1f5e0` at offset
   1024, hashes to the expected SHA-256 above (read back from `super.img`), and
-  has all-zero padding where the partition is larger than its image.
-- **Last non-zero byte:** the last non-zero data byte of the file is at offset
-  **8,822,720,746** (inside the `my_bigball` extent, last extent). The final
-  byte of the file at offset 9,382,658,047 is `0x00`: the 559.9 MB between the
-  last extent and the 52 MiB cut is zero-filled safety margin (sparse holes).
+  has all-zero padding (zero padding bytes for every partition).
+- **Last non-zero byte:** offset **8,867,809,514** (inside the `my_bigball`
+  extent, last extent). The final byte at offset 9,382,658,047 is `0x00`:
+  the 514.8 MB between the last extent and the 52 MiB cut is zero-filled
+  safety margin (sparse holes).
 - `verify_super.py` errors: **none**.
-
-The build/check pipeline is in `tools/build/rebuild_one.py`,
-`tools/build/fill_super.py` and `tools/build/verify_super.py`. Rebuilding the
-same tree gives images with identical file/metadata/xattr checks and sizes,
-but not always the same SHA-256 byte-for-byte (mkfs UUID/time): the hashes
-above are the final images actually written into `super.img` and read back.
 
 ## 4. Disk space and cleanup
 
-The final `super.img` occupies about 8.4 GiB of allocated blocks on `/`
-(9,382,658,048 bytes logical, sparse holes for zero regions). During the last
-fills and verification, `/` had only **1.5 GiB free** (total 9.8 GiB), below
-the 2 GiB floor. `super.img` was therefore deleted immediately after
-verification; `/` returned to 9.7 GiB free and `/workspace` to 7.8 GiB free.
-All trees, stock images and intermediate files were deleted. Keeping
-`super.img` with at least 2 GiB free requires about **10.5 GiB free** (8.4 GiB
-allocated super + 2 GiB) on a single filesystem, or 9.38 GB logical + 2 GiB
-on a non-sparse copy; the current `/` (9.75 GiB total) cannot hold both.
+All trees, stock images and intermediate partition images were deleted as
+each image was embedded; `work/images/` is empty. `super.img` is kept at
+`work/super/super.img` (gitignored): logical size 9,382,658,048 B, allocated
+blocks 8,859,582,464 B (8,449.47 MiB) because the trailing margin is sparse.
+
+Final measured `df`:
+
+- `/workspace` (`/dev/vdc`): 33,703,280,640 B total, 9,974,849,536 B used,
+  **23,711,653,888 B available (23 GiB)**.
+- `/` (overlay): 10,464,022,528 B total, 288,083,968 B used,
+  **10,159,161,344 B available (9.5 GiB)**.
+
+No zip was built and no release was created.

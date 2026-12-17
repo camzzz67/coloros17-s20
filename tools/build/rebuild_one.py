@@ -134,11 +134,15 @@ def run_meta(tree, state, out):
            sys.executable, os.path.abspath(__file__), "meta", "--tree", tree, "--out", "-"]
     env = dict(os.environ)
     env["LD_LIBRARY_PATH"] = EROFSOOLDS
-    with open(out, "w", encoding="utf-8", errors="surrogateescape") as f:
-        p = subprocess.run(cmd, env=env, stdout=f, stderr=subprocess.PIPE, text=True)
+    # Capture through a pipe: passing a regular output file as fd 1 lets a
+    # fakeroot inode collision make Python see stdout as a directory.
+    p = subprocess.run(cmd, env=env, stdout=subprocess.PIPE,
+                       stderr=subprocess.PIPE, text=True)
     if p.returncode != 0:
         sys.stderr.write("meta failed: %s\n" % p.stderr[-2000:])
         raise SystemExit(p.returncode or 1)
+    with open(out, "w", encoding="utf-8", errors="surrogateescape") as f:
+        f.write(p.stdout)
 
 
 def cmd_cap(args):
