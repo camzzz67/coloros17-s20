@@ -70,6 +70,13 @@ def read(path):
         return f.read()
 
 
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        h.update(f.read())
+    return h.hexdigest()
+
+
 def fixed_matrix(text):
     return EXP_SEPOLICY in text
 

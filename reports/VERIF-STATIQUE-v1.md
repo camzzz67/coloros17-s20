@@ -116,7 +116,7 @@ Preuves : `reports/secilc-v1.log`, `reports/secilc-genfs-test.log`.
   les hash réels de l'image :
   - plat : ODM `ce604792…4078` ≠ system `4fa400e7…7e5b` ;
   - system_ext : ODM `91879628…779d` ≠ system_ext `a1e411b5…cd4d` ;
-  - product : ODM `e3b0c442…b855` (hash du vide) ≠ system_ext `79010877…edb5`.
+  - product : ODM `e3b0c442…b855` (hash du vide) ≠ product `79010877…edb5`.
 
   `init` recompile donc bien toute la politique (comportement attendu).
 - **Résultat avec `secilc` Debian 3.12 x86_64** et les arguments exacts
@@ -317,14 +317,14 @@ Limites qui empêchent toute certitude :
 
 ## 7. Fichiers livrés dans ce round
 
-- `hw/vintf/fix-vintf-check.sh` : correctif VINTF prêt (check/apply/revert),
+- `hw/vintf/fix-vintf-check.sh` — correctif VINTF prêt (check/apply/revert),
   testé sur copies.
-- `reports/VERIF-STATIQUE-v1.md` : ce rapport.
-- `reports/secilc-v1.log`, `reports/secilc-genfs-test.log` : commandes,
+- `reports/VERIF-STATIQUE-v1.md` — ce rapport.
+- `reports/secilc-v1.log`, `reports/secilc-genfs-test.log` — commandes,
   résultats, sorties d'erreur genfs.
-- `reports/miguel-range-budget.tsv` : provenance des plages HTTP Range lues
+- `reports/miguel-range-budget.tsv` — provenance des plages HTTP Range lues
   chez Miguel.
 - `tools/miguel/grab.py`, `tools/miguel/br_prefix.js`,
   `tools/miguel/unpack_boot.py`, `tools/miguel/erofs_local.py`,
-  `tools/build/extract_v1_parts.py` : outils d'analyse ajoutés.
-- `docs/VINTF.md`, `hw/vintf/README.md`, `docs/STATE.md` : mises à jour.
+  `tools/build/extract_v1_parts.py` — outils d'analyse ajoutés.
+- `docs/VINTF.md`, `hw/vintf/README.md`, `docs/STATE.md` — mises à jour.
