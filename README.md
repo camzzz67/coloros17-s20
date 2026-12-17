@@ -178,7 +178,7 @@ tools/stream/                 streaming OTA reader, Range tools, README
 tools/build/rebuild_one.py    extract, neutralise, legacy mkfs, verify one image
 tools/neutralize/             .rc edits/removals and reference scanner
 tools/boot/inject_fstab.py    inject fstab into the ArtisanKRNL boot ramdisk
-hw/erofs-compat/              Linux 4.19 EROFS guard copied from originos7-s20
+tools/erofs-compat/           Linux 4.19 EROFS guard copied from originos7-s20
 ```
 
 ## Decisions already made

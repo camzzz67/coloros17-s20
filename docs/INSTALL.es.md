@@ -5,7 +5,9 @@
 Esta guía prepara la instalación por TWRP del paquete **v1** publicado
 `ColorOS17-S20.zip`. **La v1 nunca se ha flasheado ni arrancado en un
 teléfono.** La probabilidad honesta de arranque es de aproximadamente
-**20–25 %**; consulte [`ROUTE.md`](ROUTE.md). Lea [`DOWNLOAD.md`](DOWNLOAD.md) y
+**0–2 %** (casi nula: Android 17 `netbpfload` exige un núcleo 5.4/5.10 y la v1
+arranca con 4.19.325); consulte [`ROUTE.md`](ROUTE.md) y
+[`../reports/VERIF-BOOT-v1.md`](../reports/VERIF-BOOT-v1.md). Lea [`DOWNLOAD.md`](DOWNLOAD.md) y
 [`../releases/RELEASE_NOTES.md`](../releases/RELEASE_NOTES.md) antes de
 empezar. Usted flashea bajo su responsabilidad: un flash incorrecto puede
 dejar el teléfono inutilizable.
