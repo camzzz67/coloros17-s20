@@ -13,14 +13,18 @@ Unofficial port of ColorOS 17 (Android 17, SDK 37) to the Samsung Galaxy S20
 
 Status: first flashable package built, verified in streaming mode and published
 as v1. **No phone was flashed, no boot was attempted, and nothing here proves
-that the port boots. The honest boot probability is low, about 20–25 %.**
+that the port boots. The honest boot probability is about 0–2 % (effectively
+zero): a boot-flow audit found a hard blocker before zygote — Android 17
+`netbpfload` requires kernel 5.4/5.10, while the v1 boot kernel is 4.19.325**
+(see [`reports/VERIF-BOOT-v1.md`](reports/VERIF-BOOT-v1.md)). No v2 was built.
 Static checks passed off-device: the v1 SELinux policy compiles with host
 `secilc` 3.12 and the Android 17 init arguments (rc 0), VNDK 30/linkerconfig
-is statically coherent, and `media.c2` gives no VINTF error. The v1 still
-fails the VINTF boot check on sepolicy 30.0 and vendor-ndk 30, which is a
-non-blocking log/dialog in v1; the fix `hw/vintf/fix-vintf-check.sh` is ready
-for the next version, not in v1. VNDK 30 and SELinux mapping 30.0 **are** in
-v1. See [`docs/ROUTE.md`](docs/ROUTE.md) for proven / not proven items.
+is statically coherent (APEX signature/key/AVB verified), and `media.c2` gives
+no VINTF error. The v1 still fails the VINTF boot check on sepolicy 30.0 and
+vendor-ndk 30, which is a non-blocking log/dialog in v1; the fix
+`hw/vintf/fix-vintf-check.sh` is ready for the next version, not in v1. VNDK 30
+and SELinux mapping 30.0 **are** in v1. See [`docs/ROUTE.md`](docs/ROUTE.md)
+for proven / not proven items.
 The base package is identified and measured, Miguel's ColorOS 16 zip was
 inspected by Range, and the hardware layer is selected (`originos7-s20` route).
 The 11 ColorOS partitions were rebuilt in legacy EROFS (`feature_incompat=0`,
@@ -142,7 +146,8 @@ docs/INSTALL.md               TWRP install guide (English)
 docs/INSTALL.fr.md            TWRP install guide (French)
 docs/INSTALL.es.md            TWRP install guide (Spanish)
 docs/FIRST-BOOT-CHECK.md      log collection and first-boot checks (TWRP / adb)
-docs/ROUTE.md                 proven / not proven in v1, honest boot probability 20–25 %
+docs/ROUTE.md                 proven / not proven in v1, honest boot probability ≈0 %
+reports/VERIF-BOOT-v1.md      boot-flow audit: netbpfload/kernel blocker, APEX verdict
 docs/ZIP.txt                  machine-readable v1 zip fields (size, SHA-256, MD5, URL)
 docs/STATE.md                 project state, decisions, risks, next steps (English)
 docs/SOURCES.md               provenance: Miguel's ColorOS 16.0.5 x1s port,
@@ -173,7 +178,7 @@ tools/stream/                 streaming OTA reader, Range tools, README
 tools/build/rebuild_one.py    extract, neutralise, legacy mkfs, verify one image
 tools/neutralize/             .rc edits/removals and reference scanner
 tools/boot/inject_fstab.py    inject fstab into the ArtisanKRNL boot ramdisk
-tools/erofs-compat/           Linux 4.19 EROFS guard copied from originos7-s20
+hw/erofs-compat/              Linux 4.19 EROFS guard copied from originos7-s20
 ```
 
 ## Decisions already made
@@ -247,15 +252,18 @@ lpmake method). Full list with links and licences:
   the Android 17 init arguments (rc 0, `reports/secilc-v1.log`); VNDK 30 APEX
   and `ro.vndk.version=30` match `linkerconfig` 17; `media.c2` gives no VINTF
   error. See [`reports/VERIF-STATIQUE-v1.md`](reports/VERIF-STATIQUE-v1.md).
-- Known risks: on-device ARM64 `secilc` and runtime SELinux denials are unproven;
-  APEX signature check and mount `/apex/com.android.vndk.v30` are unproven;
-  v1 fails `verifyBuildAtBoot` on sepolicy 30.0 and vendor-ndk 30 (cosmetic
-  logcat and non-blocking “internal problem” dialog; fix
+- Known risks: **hard kernel/BPF blocker** — `netbpfload` (Android 17) needs
+  kernel ≥ 5.4/5.10 but v1 boots 4.19.325, so it should stop at
+  `bpfloader-failed` / `bpf.progs_loaded` before zygote; on-device ARM64
+  `secilc` and runtime SELinux denials are unproven; VNDK 30 APEX signature,
+  key and AVB are verified statically but runtime mount `/apex/com.android.vndk.v30`
+  is unproven; v1 fails `verifyBuildAtBoot` on sepolicy 30.0 and vendor-ndk 30
+  (cosmetic logcat and non-blocking “internal problem” dialog; fix
   `hw/vintf/fix-vintf-check.sh` is not in v1 and will be in the next version);
   IMS/radio stack is not integrated; CarrierConfig and fingerprint RROs are not
   compiled; FOD, display, touch, Wi-Fi, Bluetooth, data, calls, sound and
-  cameras have never been tested. Boot probability is honestly about
-  **20–25 %**, not a measurement. No flash and no boot test were done.
+  cameras have never been tested. Boot probability is honestly **≈0 % (0–2 %)**, not
+  a measurement. No flash and no boot test were done.
 - Flash at your own risk. A bad flash can make the phone unusable.
 
 ## Licence

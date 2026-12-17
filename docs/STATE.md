@@ -166,7 +166,7 @@ Full report (French): `reports/VERIF-STATIQUE-v1.md`.
   unchanged (`e805fea2…b3b495`). Only docs, reports, analysis tools and the
   fix script were committed.
 
-### 2.7 TWRP test preparation for Matt (documentation only, no rebuild)
+### 2.7 TWRP test preparation for Matt (documentation only, no rebuild; superseded by §2.8)
 
 - Added install guides for the v1 TWRP test: `docs/INSTALL.md` (English),
   `docs/INSTALL.fr.md` (French), `docs/INSTALL.es.md` (Spanish). They cover
@@ -181,18 +181,66 @@ Full report (French): `reports/VERIF-STATIQUE-v1.md`.
   `avc: denied`, VINTF) and what each result means; post-boot checks for
   branding, camera, fingerprint, network/calls and FOD.
 - Added `docs/ROUTE.md`: proven / not proven in v1 and revised honest boot
-  probability 20–25 %; no boot claim.
+  probability 20–25 % (superseded by §2.8: now ≈0–2 %); no boot claim.
 - Stated in the guides and route: the cosmetic VINTF fix
   `hw/vintf/fix-vintf-check.sh` is **not** in v1 and will be in the next
   version; **VNDK 30 APEX and SELinux mapping 30.0 are in v1**. The v1 zip is
   unchanged; no rebuild, no flash, no phone test.
+
+### 2.8 Boot-flow and APEX audit (2026-12-17, later round)
+
+Full report (French): `reports/VERIF-BOOT-v1.md`. Read-only audit of the v1
+zip/images; no flash, no rebuild, v1 unchanged.
+
+- **APEX VNDK 30: mountable statically by `apexd` 17 enforcing.**
+  `/system/apex/com.android.vndk.v30.apex` (114,761,728 B, SHA-256
+  `af0c5575…eb97b`): `apex_pubkey` SHA-256 `19d2131d…e2f1` is the AOSP
+  `com.android.vndk` key; `META-INF/CERT.RSA` is the matching
+  `CN=com.android.vndk` cert; `avbtool verify_image` verifies footer +
+  SHA256_RSA4096 vbmeta + sha256 hashtree, `Prop: apex.key ->
+  'com.android.vndk'`; `apex_manifest.pb` is name + version 1 (as native
+  ColorOS APEXes) with no blocking `min_sdk_version`; inner
+  `AndroidManifest.xml` has `minSdkVersion 36` / `targetSdkVersion 36` ≤ SDK
+  37. ColorOS 17 has no `/system/etc/security/apex` and no `.avbpubkey`:
+  preinstalled APEXes are verified with their embedded `apex_pubkey`; no
+  external allowlist is needed. Runtime ARM64 mount/SELinux still untested.
+- **Hard blocker found: `netbpfload` (Android 17) vs kernel 4.19.325.** The
+  ColorOS tethering APEX provides `/apex/com.android.tethering/bin/netbpfload`
+  with an `override` service `bpfloader` (`reboot_on_failure
+  reboot,bpfloader-failed`); `/system/etc/init/netbpfload.rc` waits for
+  `bpf.progs_loaded=1` before `trigger zygote-start`. The binary and AOSP 17
+  `NetBpfLoad.cpp` require kernel ≥ 5.4 (25Q2) and ≥ 5.10 (25Q4); device SDK
+  is 37, boot kernel is `4.19.325-cip119-st3-ArtisanKRNL-v5.0.0-stock+` →
+  `netbpfload` exits 6 before zygote. This is deterministic and cannot be
+  fixed by rc/APEX/partition changes.
+- **Other boot points**: first-stage fstab/super/EROFS OK; SELinux mapping
+  30.0 compiles host `secilc` rc 0; critical services and `hwservicemanager`
+  present; `adbd` is supplied by the `com.android.adbd` APEX (not missing);
+  `init_dev_config` has an unset path prop (likely non-blocking init error);
+  `keystore2` skips `setAdditionalAttestationInfo` for KeyMint < V4 and
+  writes `keystore.module_hash.sent=true`, so Keymaster 4.0 HIDL compat is
+  probably accepted; `odsign` writes its props even on error; vendor TEEGRIS
+  `wait_for_prop vendor.tzdaemon Ready` remains a conditional blocker if
+  tzdaemon fails; FBE/keymaster/`init_user0` unproven. Missing vendor
+  Samsung binaries are non-critical.
+- **Conflicts**: ColorOS 17 matrices expect AIDL HALs absent from Samsung
+  vendor (audio.core, composer3, allocator, camera.provider, sensors,
+  keymint, health/power); VINTF HAL checks are disabled in v1 so this is not
+  a pre-zygote stop, but display/audio/camera/sensors runtime are exposed.
+  Prop conflicts are minor (`dalvik.vm.heapsize` 36m vs 512m,
+  `ro.build.display.id` branding vs product build id); legacy FDE crypto
+  props are ignored; `ro.vendor.init_dev_config.path` is absent.
+- **Decision**: no limited fix and **no v2**; boot now needs a kernel ≥
+  5.4/5.10 with BPF support (or equivalent backport). Honest boot probability
+  revised from 20–25 % to **≈0 % (0–2 %)**.
 
 ## 3. Fixes status
 
 | Area | Files | Status |
 |---|---|---|
 | VINTF | `hw/vintf/compatibility_matrix.4.xml`, `install-matrix4.sh`, `fix-vintf-check.sh`, `README.md` | Matrix4 in v1; `fix-vintf-check.sh` ready (fixes sepolicy 30.0 + vendor-ndk 30), not in v1, planned for next version; untested at boot |
-| VNDK 30 | `hw/vndk/fetch.sh`, `pdl.py`, `install-apex.sh`, `README.md` | Applied: APEX in `/system/apex/`; untested at boot |
+| VNDK 30 | `hw/vndk/fetch.sh`, `pdl.py`, `install-apex.sh`, `README.md` | Applied: APEX in `/system/apex/`; signature/key/AVB/metadata verified statically (`reports/VERIF-BOOT-v1.md`); runtime mount untested |
+| Kernel / BPF | `out/boot.img` (ArtisanKRNL 4.19.325) | **Hard blocker**: ColorOS 17 `netbpfload` requires kernel ≥ 5.4/5.10; boots to `bpfloader-failed`/`bpf.progs_loaded` wait before zygote. Needs a new kernel; no v2 |
 | SELinux | `hw/sepolicy/mapping/30.0.cil.b64`, `30.0.compat.cil`, `unpack.sh`, `install-mapping.sh`, `README.md` | Mapping 30.0 in `system`; policy compiles off-device with host `secilc` 3.12 (rc 0); on-device ARM64 `secilc` not run |
 | Branding | `hw/ui/branding/module/*`, `apply-branding.sh`, `README.md`, `hw/ui/props/01-branding-coloros17.prop` | `system/build.prop` patched; RRO module not compiled |
 | IMS | `hw/ims/README.md`, `carrierconfig/`, `apns/`, `props/`, `sepolicy/radio_vendor.te` | Open: 9 permissions kept / 4 removed; RRO not compiled; IMS/radio stack absent |
@@ -202,21 +250,26 @@ Full report (French): `reports/VERIF-STATIQUE-v1.md`.
 
 - **No real boot, no flash, no phone test.** Nothing in this repository proves
   the port boots; hashes and checks prove file/table integrity only.
-- **Honest boot probability: low, about 20–25 %** (revised up from 10–15 %
-  after static checks). Host `secilc` 3.12 compiles the policy (rc 0) and
-  VNDK 30/linkerconfig is statically coherent. Still no phone boot: Samsung
-  API 30 vendor/ODM grafted on ColorOS 17 framework, runtime SELinux denials,
-  HAL/IMS/fingerprint and APEX mount untested, no runtime feedback.
+- **Honest boot probability: ≈0 % (0–2 %)** (revised down from 20–25 %
+  after the boot-flow audit). Deterministic hard blocker: Android 17
+  `netbpfload` requires kernel ≥ 5.4 (25Q2) / ≥ 5.10 (25Q4), while the v1
+  boot kernel is 4.19.325; `bpfloader` fails before `zygote-start`. APEX
+  VNDK 30 is statically mountable (key/AVB/manifest verified), and host
+  `secilc` compiles the policy (rc 0), but these do not overcome the kernel
+  check. No phone boot: runtime SELinux denials, HAL/IMS/fingerprint, FBE
+  and APEX mount untested.
 - **`secilc` on device** not run (ColorOS 17 policy 202604 + 30.0 mapping +
   Samsung `vendor_sepolicy.cil`/`plat_pub_versioned.cil`); host x86_64
   compilation is OK but ARM64 binary and runtime policy load are unproven.
   Genfs files 202604/202704 fail with host `secilc` 3.12, but init uses
   default 202404 whose file is absent (skipped), so genfs is not on the boot
   path.
-- **APEX / linkerconfig**: VNDK 30 APEX in `/system/apex`, manifest/AVB/list
-  files and `ro.vndk.version=30` statically consistent with apexd 17 and
-  linkerconfig 17; actual mount/signature check and SELinux access on phone
-  unproven; `/system/etc/vndkcorevariant.libraries.txt` absent (warning only).
+- **APEX / linkerconfig**: VNDK 30 APEX in `/system/apex`; signature/key
+  (AOSP `com.android.vndk`), AVB `SHA256_RSA4096` + hashtree, manifest version
+  1 and `minSdkVersion 36 ≤ 37` verified statically (`reports/VERIF-BOOT-v1.md`).
+  Preinstalled APEXes use embedded `apex_pubkey`; no `/system/etc/security/apex`
+  is required. Actual ARM64 mount/SELinux access unproven;
+  `/system/etc/vndkcorevariant.libraries.txt` absent (warning only).
 - **VINTF**: `media.c2` produces no VINTF error (framework `software` and
   vendor `default` live in separate manifests; libvintf 17 does not call HAL
   presence checks). v1 fails `verifyBuildAtBoot` on sepolicy 30.0 and
@@ -239,16 +292,23 @@ Full report (French): `reports/VERIF-STATIQUE-v1.md`.
 
 ## 5. Recommended next steps
 
-1. Matt tests v1 in TWRP using `docs/INSTALL.md` / `INSTALL.fr.md` /
-   `INSTALL.es.md`; keep zip and backups on microSD, Format Data first, save
-   `/tmp/recovery.log`.
-2. If boot fails or is partial, collect the logs in `docs/FIRST-BOOT-CHECK.md`
-   before any reflash; if it boots, check About phone branding, camera,
-   fingerprint, network/calls and FOD without claiming untested functions.
-3. At the next rebuild, apply `hw/vintf/fix-vintf-check.sh` to remove the
-   cosmetic VINTF log/dialog (not in v1; VNDK 30 and mapping 30.0 are in v1).
-4. Compile and test CarrierConfig and fingerprint RROs; apply FOD props via
+1. **v1 is not expected to boot** on the v1 kernel: `netbpfload` fails with
+   `Android 25Q2 requires kernel 5.4.` before zygote. Matt can still run the
+   TWRP test only to confirm the failure/logs, using `docs/INSTALL.md` /
+   `INSTALL.fr.md` / `INSTALL.es.md`; keep zip and backups on microSD, Format
+   Data first, save `/tmp/recovery.log`.
+2. After the test, collect the logs in `docs/FIRST-BOOT-CHECK.md` before any
+   reflash (pstore, dmesg, last_kmsg, and logcat if adb works); look for
+   `bpfloader-failed`, `NetBpfLoad`, `bpf.progs_loaded`. Do not claim a boot
+   without a real phone log.
+3. **Prerequisite for any new build**: boot kernel ≥ 5.4 (ideally ≥ 5.10)
+   with BPF support, or a proven equivalent backport. No v2 is useful with
+   the 4.19.325 kernel; no v2 was built.
+4. If a newer kernel becomes available, apply `hw/vintf/fix-vintf-check.sh`
+   to remove the cosmetic VINTF log/dialog (not in v1; VNDK 30 and mapping
+   30.0 are in v1).
+5. Compile and test CarrierConfig and fingerprint RROs; apply FOD props via
    `resetprop` for testing.
-5. Integrate Samsung IMS/radio, then evaluate data/calls/VoLTE.
-6. Keep the documented `Format Data` path; do not publish boot claims without
+6. Integrate Samsung IMS/radio, then evaluate data/calls/VoLTE.
+7. Keep the documented `Format Data` path; do not publish boot claims without
    a real phone log.
