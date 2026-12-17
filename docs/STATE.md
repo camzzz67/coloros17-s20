@@ -234,13 +234,81 @@ zip/images; no flash, no rebuild, v1 unchanged.
   5.4/5.10 with BPF support (or equivalent backport). Honest boot probability
   revised from 20–25 % to **≈0 % (0–2 %)**.
 
+### 2.9 Déblocage `netbpfload` et v2 (2026-12-17, round suivant)
+
+Rapport (français) : `reports/UNBLOCK-NETBPFLOAD.md`. La v1 était bloquée par
+la porte `uname` de `NetBpfLoad` (25Q2 exige 5.4, 25Q4 exige 5.10 ; noyau
+4.19.325). Le contre-audit a trouvé un contournement limité et réel, appliqué
+dans la v2.
+
+- **Correctif `hw/netbpfload/`** : `libuname510.so` (4 272 B, SHA-256
+  `44b1405132215a6e7ac7c380261a61abc90952e082700c6fd00546b7f699fc25`)
+  exporte `uname@@LIBC` et remplace seulement `release` par `5.10.199` ;
+  `netbpfload_wrap` (1 536 B, SHA-256
+  `6664dbee89137b5a957da4582aa3d0150a74c7d648fdab8760a12943962eff9e`)
+  est un binaire statique AArch64 étiqueté `bpfloader_exec` qui ajoute
+  `LD_PRELOAD` puis exécute le vrai `netbpfload` de l'APEX signé.
+  `/system/etc/init/netbpfload.rc` remplace `exec_start bpfloader` par
+  `exec_start netbpfload_compat` (mêmes capacités, groupes, `file /dev/kmsg w`,
+  `rlimit memlock`, `oneshot`, `reboot_on_failure reboot,bpfloader-failed`).
+  L'APEX tethering signé, AVB, `boot.img` et `dtbo.img` ne changent pas. La
+  politique SELinux est inchangée (CIL stock restauré, `secilc` hôte rc 0,
+  SHA-256 `69ed969e64057eb1067524e3d06f6a0845448a25013cee9cfede92f6385e6e79`).
+- **Preuve statique** : source AOSP 17 `NetBpfLoad.cpp` et binaire ColorOS
+  (`strings` 25Q2/25Q4/26Q3) ; `REQUIRE` ne sort pas, il pose seulement
+  `bad=true` ; avec SDK 37.0, le fake 5.10.199 passe 25Q2 et 25Q4 (le palier
+  5.15 n'est pas actif) et satisfait `isLtsKernel()` et `REQUIRE(5,10,199)`.
+  Noyau Artisan `bpf111`, commit `0fc53c9a554ec990732c0cdf9cc9e434a15139dd`,
+  config : `BPF_SYSCALL=y`, `BPF_JIT=y`, `BPF_JIT_ALWAYS_ON=y`, `BPF_EVENTS=y`,
+  `BPF_LSM=y`, `BPF_PRELOAD=y`, `CGROUP_BPF=y`, `NET_CLS_BPF=y`,
+  `NET_ACT_BPF=y`, `PERF_EVENTS=y`, `TRACEPOINTS=y`, `FTRACE=y`, `UPROBES=y`,
+  `UPROBE_EVENTS=y` ; `KPROBES` et `DEBUG_INFO_BTF` non activés. UAPI : maps
+  jusqu'à `INODE_STORAGE` (28, avec RINGBUF 27), prog jusqu'à `SK_LOOKUP`,
+  attach jusqu'à `CGROUP_INET_SOCK_RELEASE` (34), 156 helpers, `BPF_BTF_LOAD`
+  et kinds BTF ≤ 15. Audit des objets mainline pour `KVER(5,10,199)`/API 3700 :
+  `offload.o` (chargeur interne), `test.o`, `clatd.o`, `dscpPolicy.o`
+  (0 prog pour 5.10), `netd.o` (19 progs, 35 maps : RINGBUF, SK_STORAGE,
+  LRU_HASH, LPM_TRIE, etc.) utilisent des maps/helpers/types supportés ; aucun
+  helper ≥ 134 ; `.BTF.ext` `core_relo_len=0` ; `@funcs.o` non chargé sur
+  5.10. **Les cinq objets sont obligatoires** : tout échec renvoie 38 après
+  20 s et log `CRITICAL FAILURE LOADING BPF PROGRAMS`. Les écritures
+  `/proc/sys/net/core/bpf_jit_*` sont autorisées (`proc_bpf` + `bpfloader`,
+  ALWAYS_ON accepte 1). Les exécutions suivantes (`uprobestatsbpfload`, puis
+  `/system/bin/bpfloader`) restent dans le domaine `bpfloader` et gardent
+  `LD_PRELOAD`.
+- **Rebuild** : `system.img` 906,612,736 B, SHA-256
+  `22f503327b9ab7310ee14f1196a2fcaecc5a19262bdd20758c0333a06e579538`,
+  EROFS legacy (`feature_incompat=0`), garde OK, `fsck.erofs` OK, écarts
+  label/owner/mode/cap/structure/taille 0. `super.img` 9,382,658,048 B,
+  SHA-256 `a14ea625a7bb181f05ddc6081eebf1a144c848f2b5730b2bbd6a50ddfe25763b`,
+  `errors: []`, 13 partitions, system offset 1,048,576 / 906,612,736 B
+  (1 770 728 secteurs), mêmes marges (514,846,720 B / 490.996 MiB sous la
+  coupe, extents jusqu'à 8,867,811,328) ; les 12 autres partitions sont
+  inchangées (SHA vérifiés). Zip `ColorOS17-S20-v2.zip` : **7,287,892,916 B**,
+  SHA-256 `c640ba7b347f1328837ec74c30f26d377997eb8f21ff1177a1775c5843bd1def`, MD5 `e9223a1b14fc441c14c8004cee63d2d6`, 13 entrées,
+  `FLASH-INFO.txt` `VERSION=v2` ; Streaming : **PARTIAL, exit code 3**
+  (92 contrôles, `reports/VERIFY-v2.md`) ; installeur :
+  **41 passed, 0 failed**. GoFile : <https://gofile.io/d/vTQKguxX> ; release GitHub
+  `v2`. La v1 reste inchangée : `ColorOS17-S20.zip`, 7,287,911,598 B, SHA-256
+  `e805fea26ec40ed47ff9e3294f02f8aa8f0110fc0c8c8fc66f33863710b3b495`, GoFile
+  <https://gofile.io/d/BjciSkyF>.
+- **Limites** : rien n'a été flashé ni booté. Le vérificateur BPF 4.19
+  rétroporté, `BPF_BTF_LOAD`/libbpf et l'exécution ARM64 ne sont pas testés ;
+  TEEGRIS, FBE/Keymaster/`init_user0`, HAL AIDL ColorOS 17 absentes du vendor
+  Samsung, SELinux runtime, montage APEX et VINTF cosmétique restent non
+  prouvés. `hw/vintf/fix-vintf-check.sh` n'est **pas** appliqué dans la v2.
+  Les guides `docs/ROUTE.md`, `docs/INSTALL*.md` et
+  `docs/FIRST-BOOT-CHECK.md` restent rédigés pour la v1 (procédure identique,
+  remplacer nom/hash par ceux de la v2). Probabilité honnête de boot complet :
+  **≈10–15 % (≈12 %)**, estimation et non mesure.
+
 ## 3. Fixes status
 
 | Area | Files | Status |
 |---|---|---|
-| VINTF | `hw/vintf/compatibility_matrix.4.xml`, `install-matrix4.sh`, `fix-vintf-check.sh`, `README.md` | Matrix4 in v1; `fix-vintf-check.sh` ready (fixes sepolicy 30.0 + vendor-ndk 30), not in v1, planned for next version; untested at boot |
-| VNDK 30 | `hw/vndk/fetch.sh`, `pdl.py`, `install-apex.sh`, `README.md` | Applied: APEX in `/system/apex/`; signature/key/AVB/metadata verified statically (`reports/VERIF-BOOT-v1.md`); runtime mount untested |
-| Kernel / BPF | `out/boot.img` (ArtisanKRNL 4.19.325) | **Hard blocker**: ColorOS 17 `netbpfload` requires kernel ≥ 5.4/5.10; boots to `bpfloader-failed`/`bpf.progs_loaded` wait before zygote. Needs a new kernel; no v2 |
+| VINTF | `hw/vintf/compatibility_matrix.4.xml`, `install-matrix4.sh`, `fix-vintf-check.sh`, `README.md` | Matrix4 in v1/v2; `fix-vintf-check.sh` (sepolicy 30.0 + vendor-ndk 30) still **not** in v2; cosmetic log/dialog remains; untested at boot |
+| VNDK 30 | `hw/vndk/fetch.sh`, `pdl.py`, `install-apex.sh`, `README.md` | Applied in v1/v2: APEX in `/system/apex/`; signature/key/AVB/metadata verified statically (`reports/VERIF-BOOT-v1.md`); runtime mount untested |
+| Kernel / BPF | `hw/netbpfload/*`, `out/boot.img` (ArtisanKRNL 4.19.325) | **v2**: signed tethering APEX untouched; static `bpfloader_exec` wrapper + `LD_PRELOAD` `uname` shim reports `5.10.199`; no SELinux policy change. Statically credible; BPF verifier/BTF/libbpf runtime and mandatory 5 mainline objects unproven |
 | SELinux | `hw/sepolicy/mapping/30.0.cil.b64`, `30.0.compat.cil`, `unpack.sh`, `install-mapping.sh`, `README.md` | Mapping 30.0 in `system`; policy compiles off-device with host `secilc` 3.12 (rc 0); on-device ARM64 `secilc` not run |
 | Branding | `hw/ui/branding/module/*`, `apply-branding.sh`, `README.md`, `hw/ui/props/01-branding-coloros17.prop` | `system/build.prop` patched; RRO module not compiled |
 | IMS | `hw/ims/README.md`, `carrierconfig/`, `apns/`, `props/`, `sepolicy/radio_vendor.te` | Open: 9 permissions kept / 4 removed; RRO not compiled; IMS/radio stack absent |
@@ -250,31 +318,47 @@ zip/images; no flash, no rebuild, v1 unchanged.
 
 - **No real boot, no flash, no phone test.** Nothing in this repository proves
   the port boots; hashes and checks prove file/table integrity only.
-- **Honest boot probability: ≈0 % (0–2 %)** (revised down from 20–25 %
-  after the boot-flow audit). Deterministic hard blocker: Android 17
-  `netbpfload` requires kernel ≥ 5.4 (25Q2) / ≥ 5.10 (25Q4), while the v1
-  boot kernel is 4.19.325; `bpfloader` fails before `zygote-start`. APEX
-  VNDK 30 is statically mountable (key/AVB/manifest verified), and host
-  `secilc` compiles the policy (rc 0), but these do not overcome the kernel
-  check. No phone boot: runtime SELinux denials, HAL/IMS/fingerprint, FBE
-  and APEX mount untested.
+- **Honest boot probability: ≈10–15 % (≈12 %)** for complete boot to Android.
+  This is an estimate, not a measurement. v2 lifts the deterministic v1
+  `netbpfload` version stop (statically credible bypass, roughly 80–90 % that
+  all BPF loads pass), but even after BPF loading the remaining boot
+  (TEEGRIS, FBE/Keymaster, missing AIDL HALs, SELinux runtime, APEX mount,
+  VINTF cosmetic) is estimated at 15–20 %, which keeps full-boot probability
+  low.
+- **Mandatory mainline BPF objects / verifier**: `offload.o`, `test.o`,
+  `clatd.o`, `dscpPolicy.o` and `netd.o` are all mandatory; any failure in
+  the Artisan 4.19 BPF verifier, `BPF_BTF_LOAD` or libbpf returns 38 after a
+  20 s wait, logs `CRITICAL FAILURE LOADING BPF PROGRAMS` and triggers
+  `reboot_on_failure`. Static audit found the needed maps/helpers/prog types
+  and no CO-RE relocations, but nothing was executed on ARM64.
+- **TEEGRIS / `tzdaemon`**: vendor `on post-fs` waits for
+  `vendor.tzdaemon Ready` and `vendor.tzts_daemon Ready`; binaries and
+  `/vendor/tee` are present, but runtime startup under SELinux/VNDK is
+  unproven and a failed wait can block or delay boot.
+- **FBE / Keymaster / `init_user0`**: fstab has no `fileencryption=` /
+  `metadata_encryption=`; Keymaster 4.0 HIDL and `keystore2` compatibility are
+  present, but `keystore2`, Keymaster 4.0, `init_user0` and `/data` CE/DE are
+  unproven. An error here blocks boot.
+- **Missing ColorOS 17 AIDL HALs in Samsung vendor**: `audio.core`,
+  `composer3`, `allocator`, `camera.provider`, `sensors`, `keymint`,
+  `health`/`power`; VINTF HAL checks are disabled by the empty matrix, so not
+  a pre-zygote stop, but display/audio/camera/sensors runtime is exposed.
 - **`secilc` on device** not run (ColorOS 17 policy 202604 + 30.0 mapping +
   Samsung `vendor_sepolicy.cil`/`plat_pub_versioned.cil`); host x86_64
-  compilation is OK but ARM64 binary and runtime policy load are unproven.
-  Genfs files 202604/202704 fail with host `secilc` 3.12, but init uses
-  default 202404 whose file is absent (skipped), so genfs is not on the boot
-  path.
+  compilation is OK (v2 policy identical to v1, rc 0 passed), but ARM64
+  binary, enforcing load and runtime denials are unproven. Genfs files
+  202604/202704 fail with host `secilc` 3.12, but init uses default 202404
+  whose file is absent (skipped), so genfs is not on the boot path.
 - **APEX / linkerconfig**: VNDK 30 APEX in `/system/apex`; signature/key
   (AOSP `com.android.vndk`), AVB `SHA256_RSA4096` + hashtree, manifest version
   1 and `minSdkVersion 36 ≤ 37` verified statically (`reports/VERIF-BOOT-v1.md`).
-  Preinstalled APEXes use embedded `apex_pubkey`; no `/system/etc/security/apex`
-  is required. Actual ARM64 mount/SELinux access unproven;
-  `/system/etc/vndkcorevariant.libraries.txt` absent (warning only).
-- **VINTF**: `media.c2` produces no VINTF error (framework `software` and
-  vendor `default` live in separate manifests; libvintf 17 does not call HAL
-  presence checks). v1 fails `verifyBuildAtBoot` on sepolicy 30.0 and
-  vendor-ndk 30 -> logcat + non-blocking "internal problem" dialog; fix script
-  ready (`hw/vintf/fix-vintf-check.sh`), not in v1.
+  Preinstalled APEXes use embedded `apex_pubkey`; no
+  `/system/etc/security/apex` is required. Actual ARM64 mount/SELinux access
+  unproven; `/system/etc/vndkcorevariant.libraries.txt` absent (warning only).
+- **VINTF cosmetic**: v2 does not apply `hw/vintf/fix-vintf-check.sh`;
+  `verifyBuildAtBoot` on sepolicy 30.0 and vendor-ndk 30 can still produce
+  logcat `Vendor interface is incompatible` and the non-blocking "internal
+  problem" dialog. `media.c2` produces no VINTF error.
 - **IMS / radio not integrated**: no AIDL radio on Samsung vendor (HIDL 1.5
   Samsung present), no complete IMS stack; VoLTE/calls not expected to work,
   data unproven.
@@ -286,27 +370,29 @@ zip/images; no flash, no rebuild, v1 unchanged.
   is reasoned, not tested on a phone.
 - **Other untested functions**: display, touch, Wi-Fi, Bluetooth, sound,
   cameras, fingerprint, storage and boot itself were never exercised.
-- **Disk**: after cleanup, `/workspace` holds the 6.8 GiB v1 zip plus small
-  proofs; `work/super/super.img` is deleted (rebuild with
+- **Disk**: after cleanup, `/workspace` holds the v1 zip, the v2 zip and small
+  proofs; `work/super/super.img` is deleted after verification (rebuild with
   `tools/build/make_super.sh`, see `reports/BUILD-super.md` §5).
 
 ## 5. Recommended next steps
 
-1. **v1 is not expected to boot** on the v1 kernel: `netbpfload` fails with
-   `Android 25Q2 requires kernel 5.4.` before zygote. Matt can still run the
-   TWRP test only to confirm the failure/logs, using `docs/INSTALL.md` /
-   `INSTALL.fr.md` / `INSTALL.es.md`; keep zip and backups on microSD, Format
-   Data first, save `/tmp/recovery.log`.
-2. After the test, collect the logs in `docs/FIRST-BOOT-CHECK.md` before any
-   reflash (pstore, dmesg, last_kmsg, and logcat if adb works); look for
-   `bpfloader-failed`, `NetBpfLoad`, `bpf.progs_loaded`. Do not claim a boot
-   without a real phone log.
-3. **Prerequisite for any new build**: boot kernel ≥ 5.4 (ideally ≥ 5.10)
-   with BPF support, or a proven equivalent backport. No v2 is useful with
-   the 4.19.325 kernel; no v2 was built.
-4. If a newer kernel becomes available, apply `hw/vintf/fix-vintf-check.sh`
-   to remove the cosmetic VINTF log/dialog (not in v1; VNDK 30 and mapping
-   30.0 are in v1).
+1. **Matt tests v2 in TWRP** with `ColorOS17-S20-v2.zip` after checking size,
+   SHA-256 and MD5, keeping the zip and backups on microSD. `Format Data` is
+   mandatory before the first flash. Save `/tmp/recovery.log` before reboot.
+2. Collect the v1/v2 logs described in `reports/UNBLOCK-NETBPFLOAD.md` §6.3
+   and `docs/FIRST-BOOT-CHECK.md`: `/tmp/recovery.log`, pstore or
+   `/proc/last_kmsg`, `dmesg`, `logcat -b all -d` if adb works, and properties
+   (`bpf.progs_loaded`, `sys.boot_completed`, `init.svc.zygote`,
+   `ro.crypto.state`). Look for `NetBpfLoad`, `CRITICAL FAILURE LOADING BPF
+   PROGRAMS`, verifier/BTF/libbpf errors, `avc: denied`, `vendor.tzdaemon`,
+   `init_user0`, `keystore2`, missing HALs and `zygote`/`system_server`.
+3. If v2 still stops at `bpfloader-failed`: use the logs to identify the
+   failing mainline object/verifier/BTF path and fix the kernel/verifier or
+   object compatibility. If `netbpfload` passes: focus on TEEGRIS,
+   FBE/Keymaster, SELinux denials and missing AIDL HALs.
+4. Apply `hw/vintf/fix-vintf-check.sh` in a later build to remove the
+   cosmetic VINTF log/dialog (not in v1 or v2); VNDK 30 and mapping 30.0 are
+   in v2.
 5. Compile and test CarrierConfig and fingerprint RROs; apply FOD props via
    `resetprop` for testing.
 6. Integrate Samsung IMS/radio, then evaluate data/calls/VoLTE.

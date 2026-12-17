@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Streaming verifier for ColorOS17-S20.zip (Samsung Galaxy S20, x1s).
+"""Streaming verifier for ColorOS17-S20(-v2).zip (Samsung Galaxy S20, x1s).
 
 Every zip entry is decompressed in chunks and its size, CRC-32 and SHA-256
 are computed on the fly.  Nothing large is extracted to disk.  All streaming
@@ -7,7 +7,8 @@ checks pass -> VERDICT: PARTIAL and exit code 3, because the EROFS trees
 inside the logical partitions are only covered by the super.img SHA-256 and
 the liblp table, not mounted or checked file by file.
 
-Usage: stream_verify.py --streaming [ZIP] [--report FILE]
+Usage: stream_verify.py --streaming [--version v1|v2] [ZIP] [--report FILE]
+Default profile: v2 (ColorOS17-S20-v2.zip). v1 pins remain available.
 """
 import argparse
 import datetime
@@ -26,14 +27,15 @@ HDR_MAGIC = 0x414C5030
 SUPER_SIZE = 9382658048
 BOOT_SIZE = 44994560
 DTBO_SIZE = 1115448
-SUPER_SHA = "5def862dd71479d667587dae96db4da81d2a0e3e24e14b34cfb49e4e8f3b6c13"
+SUPER_SHA_V1 = "5def862dd71479d667587dae96db4da81d2a0e3e24e14b34cfb49e4e8f3b6c13"
+SUPER_SHA_V2 = "a14ea625a7bb181f05ddc6081eebf1a144c848f2b5730b2bbd6a50ddfe25763b"
 BOOT_SHA = "95934d91d85ee8361b7fa3cf500c3a1e59dca95a32510e3c25704143e40e6115"
 DTBO_SHA = "7200573f6001679357dce0c96c23714826f84f354ef5f4cd00704db50eebceea"
 SUPER_PARTITION = 9437184000
 GROUP_NAME = "group_basic"
 GROUP_MAX = 9432989696
 EXPECTED_BRANDING = "for x1s by tt:@flobrg59"
-PARTS = [
+PARTS_V1 = [
     ("system", 906604544, 2048),
     ("system_ext", 976515072, 1773568),
     ("product", 161021952, 3682304),
@@ -48,8 +50,25 @@ PARTS = [
     ("my_carrier", 4096, 17317888),
     ("my_bigball", 4096, 17319936),
 ]
+PARTS_V2 = [("system", 906612736, 2048)] + PARTS_V1[1:]
+VERSION = "v2"
+SUPER_SHA = SUPER_SHA_V2
+PARTS = PARTS_V2
 PART_SIZES = {n: s for n, s, _ in PARTS}
 PART_STARTS = {n: sec for n, _, sec in PARTS}
+
+
+def set_profile(version):
+    global VERSION, SUPER_SHA, PARTS, PART_SIZES, PART_STARTS
+    VERSION = version
+    if version == "v1":
+        SUPER_SHA = SUPER_SHA_V1
+        PARTS = PARTS_V1
+    else:
+        SUPER_SHA = SUPER_SHA_V2
+        PARTS = PARTS_V2
+    PART_SIZES = {n: s for n, s, _ in PARTS}
+    PART_STARTS = {n: sec for n, _, sec in PARTS}
 
 DIRS = [
     "META-INF/",
@@ -128,7 +147,7 @@ def parse_flash_info(text, rep):
     rep.add(not dup, "FLASH-INFO.txt has no duplicate key=value fields")
     want = {
         "FORMAT": "1",
-        "VERSION": "v1",
+        "VERSION": VERSION,
         "ROM": "ColorOS17-S20",
         "BRANDING": EXPECTED_BRANDING,
         "SUPER_PARTITION": str(SUPER_PARTITION),
@@ -366,14 +385,15 @@ def check_scripts(files, rep):
 def write_report(path, zip_path, size, sha, md5, entries, rep, verdict):
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     lines = []
-    lines.append("# VERIFY-v1 - ColorOS17-S20.zip streaming verification")
+    lines.append("# VERIFY-%s - %s streaming verification" % (VERSION, os.path.basename(zip_path)))
     lines.append("")
     lines.append("- Date: " + now)
     lines.append("- Package: `%s`" % os.path.basename(zip_path))
     lines.append("- Size: **%d bytes** (%.2f GiB)" % (size, size / (1024 ** 3)))
     lines.append("- SHA-256: `%s`" % sha)
     lines.append("- MD5: `%s`" % md5)
-    lines.append("- Command: `tools/verify/verify-zip.sh --streaming ColorOS17-S20.zip --report reports/VERIFY-v1.md`")
+    lines.append("- Command: `tools/verify/verify-zip.sh --version %s --streaming %s --report %s`"
+                 % (VERSION, os.path.basename(zip_path), path))
     lines.append("- Verdict: **%s**" % verdict)
     lines.append("")
     lines.append("The zip is read in streaming mode: every entry is decompressed in")
@@ -414,18 +434,22 @@ def write_report(path, zip_path, size, sha, md5, entries, rep, verdict):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Streaming verifier for ColorOS17-S20.zip")
+    ap = argparse.ArgumentParser(description="Streaming verifier for ColorOS17-S20(-v2).zip")
     ap.add_argument("--streaming", action="store_true",
                     help="streaming mode: all checks pass -> PARTIAL exit 3")
     ap.add_argument("--report", default="", help="write a Markdown report to this path")
-    ap.add_argument("zip", nargs="?", default="ColorOS17-S20.zip")
+    ap.add_argument("--version", choices=("v1", "v2"), default="v2",
+                    help="pinned size/SHA profile (default v2)")
+    ap.add_argument("zip", nargs="?", default=None,
+                    help="zip path (default ColorOS17-S20-v2.zip, or v1 name with --version v1)")
     args = ap.parse_args()
-    zip_path = args.zip
+    set_profile(args.version)
+    zip_path = args.zip or ("ColorOS17-S20.zip" if VERSION == "v1" else "ColorOS17-S20-v2.zip")
     if not os.path.isfile(zip_path):
         print("stream_verify: no such zip: " + zip_path, file=sys.stderr)
         return 2
     rep = Report()
-    print("VERIFY ColorOS17-S20.zip (streaming mode)")
+    print("VERIFY %s (streaming mode, profile %s)" % (os.path.basename(zip_path), VERSION))
     print("zip: " + zip_path)
 
     zsize, zsha, zmd5 = file_hashes(zip_path)

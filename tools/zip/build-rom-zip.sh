@@ -9,16 +9,17 @@
 #
 # Usage:
 #   tools/zip/build-rom-zip.sh
-#   tools/zip/build-rom-zip.sh --super FILE --boot FILE --dtbo FILE --out FILE
+#   tools/zip/build-rom-zip.sh --version v2 [--super FILE --boot FILE --dtbo FILE --out FILE]
 #
-# Defaults:
+# Defaults (profile v2):
 #   super  work/super/super.img
 #   boot   out/boot.img
 #   dtbo   work/art/dtbo.img   (ArtisanROM DTBO table, 1,115,448 bytes)
-#   out    ColorOS17-S20.zip
+#   out    ColorOS17-S20-v2.zip
 #
-# The three images are checked against the pinned v1 sizes and SHA-256 before
-# anything is staged. No phone, flash or upload is done by this script.
+# The three images are checked against the pinned sizes and SHA-256 of the
+# selected profile (v2 default; v1 retained for the published zip, untouched)
+# before anything is staged. No phone, flash or upload is done by this script.
 
 set -euo pipefail
 
@@ -28,8 +29,8 @@ cd "$ROOT"
 SUPER="$ROOT/work/super/super.img"
 BOOT="$ROOT/out/boot.img"
 DTBO="$ROOT/work/art/dtbo.img"
-OUT="$ROOT/ColorOS17-S20.zip"
-VERSION="v1"
+OUT=""
+VERSION="v2"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -44,7 +45,6 @@ while [ $# -gt 0 ]; do
 done
 
 EXPECTED_SUPER_SIZE=9382658048
-EXPECTED_SUPER_SHA=5def862dd71479d667587dae96db4da81d2a0e3e24e14b34cfb49e4e8f3b6c13
 EXPECTED_BOOT_SIZE=44994560
 EXPECTED_BOOT_SHA=95934d91d85ee8361b7fa3cf500c3a1e59dca95a32510e3c25704143e40e6115
 EXPECTED_DTBO_SIZE=1115448
@@ -54,8 +54,24 @@ GROUP_MAX=9432989696
 GROUP_NAME=group_basic
 BOOT_MAX=61865984
 
-# name:size:sha
-PARTS="system:906604544 system_ext:976515072 product:161021952 vendor:1072431104 odm:540672 my_product:3045736448 my_stock:2623320064 my_region:72994816 my_manifest:372736 my_engineering:20480 my_heytap:4096 my_carrier:4096 my_bigball:4096"
+# name:size (pinned profiles)
+case "$VERSION" in
+  v1)
+    OUT=${OUT:-"$ROOT/ColorOS17-S20.zip"}
+    EXPECTED_SUPER_SHA=5def862dd71479d667587dae96db4da81d2a0e3e24e14b34cfb49e4e8f3b6c13
+    PARTS="system:906604544 system_ext:976515072 product:161021952 vendor:1072431104 odm:540672 my_product:3045736448 my_stock:2623320064 my_region:72994816 my_manifest:372736 my_engineering:20480 my_heytap:4096 my_carrier:4096 my_bigball:4096"
+    SUFFIX=""
+    ;;
+  v2)
+    OUT=${OUT:-"$ROOT/ColorOS17-S20-v2.zip"}
+    EXPECTED_SUPER_SHA=a14ea625a7bb181f05ddc6081eebf1a144c848f2b5730b2bbd6a50ddfe25763b
+    PARTS="system:906612736 system_ext:976515072 product:161021952 vendor:1072431104 odm:540672 my_product:3045736448 my_stock:2623320064 my_region:72994816 my_manifest:372736 my_engineering:20480 my_heytap:4096 my_carrier:4096 my_bigball:4096"
+    SUFFIX="-v2"
+    ;;
+  *) echo "build-rom-zip.sh: unknown version: $VERSION (expected v1 or v2)" >&2; exit 2 ;;
+esac
+PKG="$ROOT/work/pkg-$VERSION"
+TMPZIP="$ROOT/.ColorOS17-S20$SUFFIX.zip.tmp"
 
 for f in "$SUPER" "$BOOT" "$DTBO" \
          assets/update-binary assets/updater-script assets/install-logical.sh assets/check-super.sh; do
@@ -88,7 +104,7 @@ check_image boot.img "$BOOT" "$EXPECTED_BOOT_SIZE" "$EXPECTED_BOOT_SHA" "$BOOT_M
 check_image dtbo.img "$DTBO" "$EXPECTED_DTBO_SIZE" "$EXPECTED_DTBO_SHA" 8388608
 
 echo "== 2. stage"
-P="$ROOT/work/pkg-v1"
+P="$PKG"
 rm -rf "$P"
 mkdir -p "$P/META-INF/com/google/android"
 # Hard links avoid a second 9 GB copy on the same filesystem.
@@ -172,9 +188,12 @@ echo "== 3. images.sha256 and FLASH-INFO.txt"
   echo "modem, EFS or any other partition."
   echo ""
   echo "Known limits: this port has never booted on a phone; secilc compilation,"
+  if [ "$VERSION" = "v2" ]; then
+    echo "netbpfload compat wrapper (uname 5.10.199 shim, static bpfloader_exec wrapper),"
+  fi
   echo "APEX/linkerconfig, media.c2, IMS/radio and the RROs are unproven."
   echo ""
-  echo "Install: TWRP > Install > ColorOS17-S20.zip. Format Data BEFORE the flash."
+  echo "Install: TWRP > Install > $(basename "$OUT"). Format Data BEFORE the flash."
 } > "$P/FLASH-INFO.txt"
 [ "$(grep -c '^PARTITION ' "$P/FLASH-INFO.txt")" = 13 ] || { echo "REFUS: FLASH-INFO partition count" >&2; exit 1; }
 grep -q "^FORMAT=1$" "$P/FLASH-INFO.txt" && grep -q "^VERSION=$VERSION$" "$P/FLASH-INFO.txt" \
@@ -184,7 +203,6 @@ grep -q "^FORMAT=1$" "$P/FLASH-INFO.txt" && grep -q "^VERSION=$VERSION$" "$P/FLA
   || { echo "REFUS: FLASH-INFO fields" >&2; exit 1; }
 
 echo "== 4. zip (deflate -9; 4 directory entries + 9 files = 13 entries)"
-TMPZIP="$ROOT/.ColorOS17-S20.zip.tmp"
 rm -f "$TMPZIP"
 (
   cd "$P"

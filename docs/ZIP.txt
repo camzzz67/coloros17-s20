@@ -1,13 +1,16 @@
-# Published zip fields for ColorOS17-S20.zip (v1).
+# Published zip fields for ColorOS17-S20-v2.zip (v2).
 # Filled after the zip was built and verified in streaming mode.
-version: v1
-size: 7287911598
-sha256: e805fea26ec40ed47ff9e3294f02f8aa8f0110fc0c8c8fc66f33863710b3b495
-md5: ad52dc8a633e540dd13da7a6574a806d
-url: https://gofile.io/d/BjciSkyF
+# v1 archive: ColorOS17-S20.zip, 7287911598 bytes,
+# sha256 e805fea26ec40ed47ff9e3294f02f8aa8f0110fc0c8c8fc66f33863710b3b495,
+# md5 ad52dc8a633e540dd13da7a6574a806d, https://gofile.io/d/BjciSkyF
+version: v2
+size: 7287892916
+sha256: c640ba7b347f1328837ec74c30f26d377997eb8f21ff1177a1775c5843bd1def
+md5: e9223a1b14fc441c14c8004cee63d2d6
+url: https://gofile.io/d/vTQKguxX
 date: 2026-12-17
 super_size: 9382658048
-super_sha256: 5def862dd71479d667587dae96db4da81d2a0e3e24e14b34cfb49e4e8f3b6c13
+super_sha256: a14ea625a7bb181f05ddc6081eebf1a144c848f2b5730b2bbd6a50ddfe25763b
 boot_size: 44994560
 boot_sha256: 95934d91d85ee8361b7fa3cf500c3a1e59dca95a32510e3c25704143e40e6115
 dtbo_size: 1115448

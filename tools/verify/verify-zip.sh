@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# verify-zip.sh - release gate for ColorOS17-S20.zip (x1s).
+# verify-zip.sh - release gate for ColorOS17-S20-v2.zip (x1s; --version v1 retained).
 #
 # Reads the zip in streaming mode: every entry is decompressed chunk by chunk,
 # its size, CRC-32 and SHA-256 are computed on the fly, and the .img entries
@@ -7,8 +7,8 @@
 # FLASH-INFO.txt, the liblp table of super.img, boot/dtbo headers and the
 # installer scripts (sh -n and white-box markers).
 #
-# Usage: tools/verify/verify-zip.sh --streaming [ZIP] [--report FILE]
-#        ZIP defaults to ColorOS17-S20.zip in the repository root.
+# Usage: tools/verify/verify-zip.sh --streaming [--version v1|v2] [ZIP] [--report FILE]
+#        ZIP defaults to ColorOS17-S20-v2.zip (profile v2) in the repository root.
 #
 # Exit codes: 0 PASS (never in streaming mode), 1 FAIL, 2 bad usage,
 #             3 PARTIAL (all streaming checks pass; EROFS trees not checked).
