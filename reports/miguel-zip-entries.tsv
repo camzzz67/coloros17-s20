@@ -1,0 +1,27 @@
+name	method	compressed_size	uncompressed_size	crc32	header_offset	data_offset
+META-INF/	0	0	0	00000000	0	
+META-INF/com/	0	0	0	00000000	39	
+META-INF/com/android/	0	0	0	00000000	82	
+META-INF/com/android/metadata	0	275	275	011871ee	133	192
+META-INF/com/android/metadata.pb	0	150	150	50ae584c	467	529
+META-INF/com/android/otacert	0	1127	1127	bf5df205	679	737
+META-INF/com/google/	0	0	0	00000000	1864	
+META-INF/com/google/android/	0	0	0	00000000	1914	
+META-INF/com/google/android/update-binary	0	2392288	2392288	45a497aa	1972	2043
+META-INF/com/google/android/updater-script	0	2822	2822	27b4f22e	2394331	2394403
+boot.img	0	44861440	44861440	eec8f5c6	2397225	2397263
+dtbo.img	0	1115448	1115448	7acf8e68	47258703	47258741
+dynamic_partitions_op_list	0	709	709	73cc98b1	48374189	48374245
+odm.new.dat.br	0	1909	1909	ace42312	48374954	48374998
+odm.patch.dat	0	0	0	00000000	48376907	
+odm.transfer.list	0	18	18	6a6abd6a	48376950	48376997
+product.new.dat.br	0	1382625189	1382625189	c731176d	48377015	48377063
+product.patch.dat	0	0	0	00000000	1431002252	
+product.transfer.list	0	7436	7436	70b1e558	1431002299	1431002350
+system.new.dat.br	0	3440679175	3440679175	a3efdcf2	1431009786	1431009833
+system.patch.dat	0	0	0	00000000	4871689008	
+system.transfer.list	0	20746	20746	a6305b54	4871689054	4871689104
+unsparse_super_empty.img	0	4688	4688	4ed46838	4871709850	4871709904
+vendor.new.dat.br	0	1026012874	1026012874	90fda2b7	4871714592	4871714639
+vendor.patch.dat	0	0	0	00000000	5897727513	
+vendor.transfer.list	0	5676	5676	19aaf89e	5897727559	5897727609
