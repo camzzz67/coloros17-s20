@@ -142,22 +142,31 @@ mapping failure that cannot be resolved).
 
 - **EROFS**: done for the 11 kept ColorOS EROFS partitions (legacy
   `-zlz4hc -E legacy-compress`, `feature_incompat=0`, EROFS guard OK,
-  `fsck.erofs` OK, 0 metadata diffs; see
-  [`reports/rebuild-erofs.tsv`](../reports/rebuild-erofs.tsv)). Keep Samsung
-  `vendor`/`odm` unchanged.
+  `fsck.erofs` OK, 0 metadata diffs after the recorded neutralisation; see
+  [`reports/rebuild-erofs.tsv`](../reports/rebuild-erofs.tsv)). Samsung
+  `vendor`/`odm` are kept unchanged, checked by SHA-256 and `fsck.erofs`; the
+  strict staging guard reports FAIL for them as expected (layout 3 /
+  `feature_incompat=0x1`), which the ArtisanKRNL `fs/erofs` mask `0x3` accepts.
+- **super**: 13 partitions built and verified; full-file SHA-256
+  `0e483239…7ecf4a`, margin 533.996 MiB under the cut, then deleted for disk
+  space; see [`reports/BUILD-super.md`](../reports/BUILD-super.md).
 - **Vendor interface**: ColorOS 17 system provides its own VNDK APEX files;
   verify the API 30 VNDK APEX and the `30.0.cil` compiled mapping against the
   ColorOS policy (not measured yet).
-- **Qualcomm/Oplus HAL gap**: ColorOS `vendor`/`odm` are removed. The system,
-  system_ext and product parts that bind the Qualcomm/Oplus HALs must be
-  neutralised; see [`docs/SUPER-PLAN.md`](SUPER-PLAN.md) §5.
+- **Qualcomm/Oplus HAL gap**: ColorOS `vendor`/`odm` are removed and the
+  system, system_ext and product parts that bound Qualcomm/Oplus HALs were
+  neutralised (11 `.rc` renamed, 5 `.rc` edited, 16 packages, 54 permissions
+  and 6 VINTF manifests removed; 13 permissions kept); see
+  [`reports/neutralize-applied.tsv`](../reports/neutralize-applied.tsv) and
+  [`docs/SUPER-PLAN.md`](SUPER-PLAN.md) §5.
 - **Page size**: ColorOS 17 is built for 4 KiB (`ro.product.page_size=4096`,
   max 16384); ArtisanKRNL runs 4 KiB pages (`CONFIG_ARM64_PAGE_SHIFT=12`).
 - **Boot image**: ColorOS 17 `boot`/`vendor_boot` (96 MiB each) do not fit the
   S20 `boot` partition (61,865,984 B). The boot image comes from the
-  ArtisanKRNL 4.19 build, with a first-stage fstab extended for the ColorOS
-  `my_*` logical partitions
-  ([`hw/ref/fstab.exynos990.x1s-artisan`](../hw/ref/fstab.exynos990.x1s-artisan);
-  not yet injected into a boot image).
+  ArtisanKRNL 4.19 build, with the first-stage fstab injected
+  (`tools/boot/inject_fstab.py`): local `out/boot.img`, 44,994,560 bytes,
+  SHA-256 `95934d91…6115`, header v2/1660, page 2048, 12 cpio records, init
+  unchanged; see [`hw/boot/README.md`](../hw/boot/README.md). It is not
+  committed and not tested on a phone.
 - **No boot proof**: no phone test exists for this port. Miguel's ColorOS 16
   boot report is his own; `originos7-s20` records no boot on a phone either.

@@ -9,15 +9,23 @@ Unofficial port of ColorOS 17 (Android 17, SDK 37) to the Samsung Galaxy S20
 - Final package (planned): `ColorOS17-S20.zip`, hosted on GoFile like the other
   ports. It does not exist yet.
 
-Status: rebuild and neutralisation preparation stage. The base package is
-identified and measured, Miguel's ColorOS 16 zip was inspected by Range, the
-hardware layer is selected (`originos7-s20` route), the `super` plan is written
-and the 11 ColorOS partitions were rebuilt in legacy EROFS and measured
-(`feature_incompat=0`, EROFS guard OK, `fsck.erofs` OK). `my_stock` is trimmed
-by 5 `del-app` packages; the first-stage fstab with the 8 `my_*` rows and the
-Qualcomm/Oplus neutralisation lists are prepared. No `super.img`, ROM zip or
-boot image is built, and no boot on a phone is recorded. Nothing in this
-repository proves that the port boots.
+Status: build and verification stage. The base package is identified and
+measured, Miguel's ColorOS 16 zip was inspected by Range, the hardware layer
+is selected (`originos7-s20` route). The 11 ColorOS partitions were rebuilt in
+legacy EROFS (`feature_incompat=0`, EROFS guard OK, `fsck.erofs` OK); the
+neutralisation was applied to `system`, `system_ext` and `product` (11 `.rc`
+renamed, 5 `.rc` edited, 16 packages, 54 permissions and 6 VINTF manifests
+removed; 13 permissions kept for review) and recorded in
+[`reports/neutralize-applied.tsv`](reports/neutralize-applied.tsv). `my_stock`
+is trimmed by 5 `del-app` packages. `super.img` was built with the 13 images
+(including Samsung `x1s` `vendor`/`odm`) and verified: 9,382,658,048 bytes,
+13 partitions, 533.996 MiB margin under the cut, SHA-256
+`0e483239…7ecf4a`; it was then deleted because `/` cannot keep it with 2 GiB
+free (see [`reports/BUILD-super.md`](reports/BUILD-super.md)). The ArtisanKRNL
+boot image with the first-stage fstab injected was built locally
+(`out/boot.img`, SHA-256 `95934d91…6115`, not committed). No ROM zip or
+release exists, and no boot on a phone is recorded. Nothing in this repository
+proves that the port boots.
 
 ## Target and base
 
@@ -90,14 +98,24 @@ reports/rebuild-erofs.tsv     rebuilt legacy EROFS sizes, checks and SHA-256
 reports/rebuild-my_stock.tsv  my_stock directory/package sizes, trim and refs
 reports/neutralize-rc.tsv     .rc files/services launching absent QTI/Oplus HALs
 reports/neutralize-remove.tsv packages, permissions and VINTF to remove/review
+reports/neutralize-applied.tsv applied edits/removals + 13 kept permissions
+reports/BUILD-super.md        super.img layout, extents, hashes, margins, space
 hw/ref/fstab.exynos990.x1s-artisan  ArtisanKRNL first-stage fstab + 8 my_* rows
-hw/boot/README.md             how the fstab rows apply to the boot ramdisk
+hw/boot/README.md             boot ramdisk fstab injection and built boot image
+out/boot.img                  built ArtisanKRNL boot + fstab (local, gitignored)
 tools/stream/feed.py          streaming OTA reader: ZIP, payload manifest,
                               partition prefixes (no full zip on disk)
 tools/stream/analyze.py       EROFS sparse-prefix measurement
 tools/stream/gms_vintf.py     directory listing for GMS/VINTF facts
 tools/stream/extract.py       full partition extraction from the OTA payload
+tools/stream/http_extract.py  HTTP Range partition extraction with SHA-256
 tools/stream/README.md        method and commands
+tools/build/rebuild_one.py    extract, neutralise, legacy mkfs, verify one image
+tools/build/fill_super.py     fill one super extent and check read-back SHA-256
+tools/build/verify_super.py   verify super layout, extents, hashes and margin
+tools/neutralize/apply.py     apply .rc edits/removals to an extracted tree
+tools/neutralize/scan_refs.py scan references to removal candidates
+tools/boot/inject_fstab.py    inject fstab into the ArtisanKRNL boot ramdisk
 tools/erofs-compat/           Linux 4.19 EROFS guard copied from originos7-s20
 ```
 
@@ -122,6 +140,11 @@ tools/erofs-compat/           Linux 4.19 EROFS guard copied from originos7-s20
 - Source rule: publish all source used here, including code from other public
   repositories (kernel, tools, bridges, data, scripts), with provenance,
   credits and licences. Never state that the ROM boots without proof.
+- Build outputs: the 13-partition `super.img` was verified then removed
+  (`/` cannot hold it with 2 GiB free); the boot image `out/boot.img` is kept
+  locally and is not committed. See
+  [`reports/BUILD-super.md`](reports/BUILD-super.md) and
+  [`hw/boot/README.md`](hw/boot/README.md).
 - Read-only references: `camzzz67/originos7-s20` and `camzzz67/hyperos4-s20`
   are never modified.
 

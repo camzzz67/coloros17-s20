@@ -238,9 +238,16 @@ Files copied from `originos7-s20` (read-only reference, `main` branch read on
 | `hw/ref/fstab.exynos990.x1s-artisan` | `hw/ref/fstab.exynos990.x1s-artisan` | GPL-3.0-or-later | added `system_ext` and the eight ColorOS `my_*` rows |
 
 The measurement tools in `tools/stream/` (`feed.py`, `analyze.py`,
-`gms_vintf.py`, `extract.py`) are new for this repository
-(GPL-3.0-or-later). `hw/boot/README.md` is new; the `originos7-s20` boot
-editor was not copied because it is vivo-specific.
+`gms_vintf.py`, `extract.py`, `http_extract.py`), the build tools in
+`tools/build/` (`rebuild_one.py`, `fill_super.py`, `verify_super.py`), the
+neutralisation tools in `tools/neutralize/` (`apply.py`, `scan_refs.py`) and
+`tools/boot/inject_fstab.py` are new for this repository
+(GPL-3.0-or-later). The ArtisanKRNL v5.0.0 boot source image used for the
+local build (`44,994,560` B, SHA-256 `3521f615…13652`) comes from the
+`originos7-s20` hardware layer; it is not committed, only the derived local
+`out/boot.img` (`44,994,560` B, SHA-256 `95934d91…06115`) is kept in the
+workspace and both are gitignored. `hw/boot/README.md` is new; the
+`originos7-s20` boot editor was not copied because it is vivo-specific.
 
 ## 4. `camzzz67/hyperos4-s20` (read-only)
 

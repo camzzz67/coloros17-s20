@@ -1,12 +1,14 @@
 partition	stock_bytes	rebuilt_bytes	delta_bytes	feature_incompat	guard	fsck	label_diffs	owner_diffs	mode_diffs	cap_diffs	sha256	notes
-system	814927872	853073920	38146048	0	OK	OK	0	0	0	0	049e67d2d85c0e1e1a36826626a6c3e3f13bfee57d3e70866d83f49b34bb948e	stock rebuild; labels/owners/modes/caps match stock
-system_ext	921280512	985088000	63807488	0	OK	OK	0	0	0	0	fe6423a20c4e13fee2ae1e0f22a4ff116b2a0ad82977a491501ca6bc0c9d79b8	stock rebuild; labels/owners/modes/caps match stock
-product	165396480	161026048	-4370432	0	OK	OK	0	0	0	0	b1fb4ad79f182138615541f52bdaab471a6c4f9c9b80bb29d4d169a5a83e9dfc	stock rebuild; labels/owners/modes/caps match stock
-my_product	2890846208	3045736448	154890240	0	OK	OK	0	0	0	0	46dd4d512754162a1e08fd52d970536691d9a58aef03a26338f0197f87b05278	stock rebuild; 3 non-ASCII paths use catch-all system_file
-my_stock	2945126400	2623320064	-321806336	0	OK	OK	0	0	0	0	aed49235e448615f046a26ea60cbb14417604fcefd5f8c5cc15a60fbde80975e	trimmed rebuild; stock rebuild was 3115487232; 5 del-app packages removed
-my_region	67158016	72994816	5836800	0	OK	OK	0	0	0	0	6376f02535f276c4130c812ab1c4a2c3c32158affd0d238765db272ffe9e4b4b	stock rebuild; labels/owners/modes/caps match stock
-my_manifest	434176	372736	-61440	0	OK	OK	0	0	0	0	8891e4410af4331e8bf2e4fa58250d90b13dc1068c604fb4bc4d5715a559355c	stock rebuild; labels/owners/modes/caps match stock
-my_engineering	335872	20480	-315392	0	OK	OK	0	0	0	0	9aa0140deec98eab1c4413fe83d4e0e4f6a6107a69fbf9c02db29d58f94b51d3	stock rebuild; labels/owners/modes/caps match stock
-my_heytap	335872	4096	-331776	0	OK	OK	0	0	0	0	80b0168b6a3fe48fb53a624bbeebc4cdf523f2c54e374a388160426765bc25ca	stock rebuild; labels/owners/modes/caps match stock
-my_carrier	335872	4096	-331776	0	OK	OK	0	0	0	0	9921b9c94e039e922a5cd08129d20d5d6cf195ed5db64e42bc138feccca06e5f	stock rebuild; labels/owners/modes/caps match stock
-my_bigball	335872	4096	-331776	0	OK	OK	0	0	0	0	9c15f649da8e05381fd000b5928fc265370a186977179ef07df097d10471d57f	stock rebuild; labels/owners/modes/caps match stock
+system	814927872	853069824	38141952	0	OK	OK	0	0	0	0	f5fcb5f34edbe8c7f0cc727bd00b8945b69216185cb433f3615e1c26dbe843c7	neutralized: removed etc/permissions/privapp-permissions-qti.xml; 0 diffs after neutralisation; final image in super
+system_ext	921280512	976515072	55234560	0	OK	OK	0	0	0	0	fb5e9a8fc63f22c21550a16dd681548b53ade1d4a2739f3179610aeb895a667f	neutralized: 6 .rc renamed, 5 .rc edited (7 service blocks), 16 packages, 5 VINTF and 49 permissions removed; 0 diffs; final image in super
+product	165396480	161021952	-4374528	0	OK	OK	0	0	0	0	367c222a2ede388f167d165568c018863b0a85d4cd80ae9cfcef11b0e9721b06	neutralized: 5 .rc renamed, 1 VINTF and 4 permissions removed; 0 diffs; final image in super
+vendor	385245184	1072431104	687185920	1	n/a_samsung	OK	n/a	n/a	n/a	n/a	1c08aef3b437d3b0356b958285d6960f85aa331015ad7a425d754dea48c321a2	Samsung x1s G981BXXSNHYB1 image from originos7-s20, copied unchanged; sha256 matches source; strict staging guard FAIL is expected (layout 3/mask 0x1, supported by ArtisanKRNL fs/erofs mask 0x3)
+odm	2955120640	540672	-2954579968	1	n/a_samsung	OK	n/a	n/a	n/a	n/a	3036ebe2d5265e24296e4b05bdcd043ae3372d85490efe3be1755d3263c8fdad	Samsung x1s ODM image from originos7-s20, copied unchanged; sha256 matches source; strict staging guard FAIL is expected (layout 3/mask 0x1, supported by ArtisanKRNL fs/erofs mask 0x3)
+my_product	2890846208	3045736448	154890240	0	OK	OK	0	0	0	0	b5885e0f137d11919192a039f4c4f535174226a4579004350fe20814f82b362c	stock rebuild; labels/owners/modes/caps match stock; 3 non-ASCII paths use catch-all system_file
+my_stock	2945126400	2623320064	-321806336	0	OK	OK	0	0	0	0	fc1fdb3e0708cba1af22a58421070b9495cbb013b7458a5ce0e8cff6e2de905a	trimmed rebuild: 5 del-app packages removed; stock rebuild was 3115487232; 0 diffs
+my_region	67158016	72994816	5836800	0	OK	OK	0	0	0	0	b757fe794178581de5458feab9d4c531eb5f1c19d61f33a27fa2f5af431cc50b	stock rebuild; labels/owners/modes/caps match stock
+my_manifest	434176	372736	-61440	0	OK	OK	0	0	0	0	55b330ce9e794ed032f40073e922601053a7a2481d5569488437d68bf3fca776	stock rebuild; labels/owners/modes/caps match stock
+my_engineering	335872	20480	-315392	0	OK	OK	0	0	0	0	7a3ffe321463acf37745ae39a7291253f10a7aebd4917a11cdbcb74a18cce5d0	stock rebuild; labels/owners/modes/caps match stock
+my_heytap	335872	4096	-331776	0	OK	OK	0	0	0	0	a194e358c75a4c9cd16549386cbb765ae9d408020d05a90b9ff5216fe9cd4d81	stock rebuild; labels/owners/modes/caps match stock
+my_carrier	335872	4096	-331776	0	OK	OK	0	0	0	0	6587ed1ecbdae9aa424ae73fc0b6beda386a8e55a89f3439a2c6a4638bcd65e7	stock rebuild; labels/owners/modes/caps match stock
+my_bigball	335872	4096	-331776	0	OK	OK	0	0	0	0	909451eb179aae86432ff979214a817f12bb941a66f50d143aa5b087e8ffc700	stock rebuild; labels/owners/modes/caps match stock

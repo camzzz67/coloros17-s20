@@ -50,6 +50,20 @@ the output, leaves ZERO blocks sparse and prints the partition size and
 SHA-256. It was used for the legacy EROFS rebuilds in
 [`reports/rebuild-erofs.tsv`](../../reports/rebuild-erofs.tsv).
 
+`http_extract.py` extracts one full partition directly from the OTA over HTTP
+Range requests using a `downloadCheck` URL (`OTA_CHECK`), without storing the
+zip:
+
+```sh
+export OTA_CHECK='<downloadCheck URL>'
+python3 tools/stream/http_extract.py my_product work/stock/my_product.img
+```
+
+It prints the partition size, payload blob range and verified SHA-256. The
+stock images it produced were used for the final rebuilds of `system`,
+`system_ext`, `product`, `my_product`, `my_stock`, `my_region`, `my_manifest`,
+`my_engineering`, `my_heytap`, `my_carrier` and `my_bigball`.
+
 ## Requirements
 
 - `python3` (standard library only), `zstd`, `curl`, `truncate`
