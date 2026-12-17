@@ -115,13 +115,64 @@ script and instructions are in `reports/BUILD-super.md` §5.
 - Commit pushed to `main`; `origin/main` verified identical. Temporary deploy
   key removed from the repository and from disk.
 
+### 2.6 Static verification follow-up (2026-12-17, later round)
+
+Full report (French): `reports/VERIF-STATIQUE-v1.md`.
+
+- **Miguel port (ColorOS 16.0.5, x1s)**: inspected by HTTP Range only (no full
+  zip/OTA download). 201,417,423 compressed bytes read, ~0.4 GB raw written
+  (`reports/miguel-range-budget.tsv`, `reports/miguel-zip-entries.tsv`).
+  Findings: identical `init` in boot ramdisk (SHA `cbc52ccc…07032`) and
+  identical `dtbo.img`; `ro.vndk.version=30` in vendor; fstab has only 4
+  partitions (`system`,`vendor`,`product`,`odm`); super has only those 4
+  partitions; ODM is stock Samsung 8 KiB with no `precompiled_sepolicy`;
+  product is ColorOS 16 built with `Ported.Using.MysticGSI.Tool` and likely
+  permissive SELinux. Its `/system` subtree (offsets >= 2.37 GB) was not read
+  (Range budget 1 GB).
+- **(a) `secilc`**: v1 policy compiles with exact Android 17 init arguments
+  (`-m -M true -G -N -v -c 30`, 7 CIL files) using Debian `secilc` 3.12:
+  rc 0, empty log, 1,802,267 bytes, SHA-256
+  `69ed969e64057eb1067524e3d06f6a0845448a25013cee9cfede92f6385e6e79`
+  (`reports/secilc-v1.log`). No `plat_sepolicy_genfs_202404.cil` in image;
+  init's default genfs version 202404 is skipped (missing file), so genfs is
+  not used. ODM `precompiled_sepolicy` hashes mismatch the image (plat,
+  system_ext, product), so init recompiles. Genfs 202604/202704 would fail
+  with `secilc` 3.12 (not on init's path); logged in
+  `reports/secilc-genfs-test.log`.
+- **(b) `linkerconfig` / VNDK 30**: coherent. `ro.vndk.version=30` loaded from
+  `/vendor/default.prop`; `apexd` 17 adds `com.android.vndk.v30` to bootstrap
+  APEXes; `/system/apex/com.android.vndk.v30.apex` has valid manifest
+  (name/version, no vndkVersion), AVB footer, ext4 payload with
+  `llndk/vndkcore/vndkprivate/vndkproduct/vndksp.libraries.30.txt` and 286
+  `.so`; linkerconfig 17 reads those files. Missing
+  `/system/etc/vndkcorevariant.libraries.txt` only logs a warning (optional
+  `vndk_in_system` namespace skipped).
+- **(c) `media.c2`**: no VINTF error; framework `software` fragment and vendor
+  `sec_c2` fragment are in separate manifests and `libvintf` 17 does not call
+  HAL presence checks anymore. Nothing removed or added.
+- **Real VINTF failure found (non-fatal)**: v1 fails
+  `VintfObject.verifyBuildAtBoot()` with `Sepolicy version 30.0 doesn't
+  satisify the requirements.` (device.xml auto-affiliated to level 4 combined
+  with empty matrix4 lacks 30.0) and then `Vndk version 30 is not supported.
+  Supported versions in framework manifest are: []` (framework `manifest.xml`
+  has no `<vendor-ndk>`). Effect: logcat `E Build: Vendor interface is
+  incompatible, error=1` and non-blocking "There's an internal problem with
+  your device" dialog. `/system/bin/checkvintf` is absent from ColorOS 17.
+  Fix script `hw/vintf/fix-vintf-check.sh` tested on copies (XML valid,
+  idempotent, revert exact, simulation COMPATIBLE); **not applied to v1**.
+- **No v2 built**: none of the three checks yields a boot fix; the VINTF fix
+  is cosmetic at boot. Rebuild toolchain (`/tmp` fakeroot-patched, xattr shims,
+  `lpmake`, `lpdumps`) is gone and disk margin is tight (16 GB free). v1 zip
+  unchanged (`e805fea2…b3b495`). Only docs, reports, analysis tools and the
+  fix script were committed.
+
 ## 3. Fixes status
 
 | Area | Files | Status |
 |---|---|---|
-| VINTF | `hw/vintf/compatibility_matrix.4.xml`, `install-matrix4.sh`, `README.md` | Applied in `system` (and v1 zip); untested at boot |
+| VINTF | `hw/vintf/compatibility_matrix.4.xml`, `install-matrix4.sh`, `fix-vintf-check.sh`, `README.md` | Matrix4 in v1; `fix-vintf-check.sh` ready (fixes sepolicy 30.0 + vendor-ndk 30), not in v1; untested at boot |
 | VNDK 30 | `hw/vndk/fetch.sh`, `pdl.py`, `install-apex.sh`, `README.md` | Applied: APEX in `/system/apex/`; untested at boot |
-| SELinux | `hw/sepolicy/mapping/30.0.cil.b64`, `30.0.compat.cil`, `unpack.sh`, `install-mapping.sh`, `README.md` | Mapping 30.0 in `system`; on-device `secilc` compilation **not tested** |
+| SELinux | `hw/sepolicy/mapping/30.0.cil.b64`, `30.0.compat.cil`, `unpack.sh`, `install-mapping.sh`, `README.md` | Mapping 30.0 in `system`; policy compiles off-device with host `secilc` 3.12 (rc 0); on-device ARM64 `secilc` not run |
 | Branding | `hw/ui/branding/module/*`, `apply-branding.sh`, `README.md`, `hw/ui/props/01-branding-coloros17.prop` | `system/build.prop` patched; RRO module not compiled |
 | IMS | `hw/ims/README.md`, `carrierconfig/`, `apns/`, `props/`, `sepolicy/radio_vendor.te` | Open: 9 permissions kept / 4 removed; RRO not compiled; IMS/radio stack absent |
 | Fingerprint | `hw/fingerprint/rro-config-biometric/`, `coloros-fod/*`, `README.md` | Open: sources/props ready; RRO not compiled; not applied |
@@ -130,18 +181,26 @@ script and instructions are in `reports/BUILD-super.md` §5.
 
 - **No real boot, no flash, no phone test.** Nothing in this repository proves
   the port boots; hashes and checks prove file/table integrity only.
-- **Honest boot probability: low, about 10–15 %** (reasoned estimate). Samsung
-  API 30 vendor/ODM grafted on ColorOS 17 framework, SELinux policy not compiled
-  with `secilc`, HAL/IMS/fingerprint not validated, no runtime feedback.
+- **Honest boot probability: low, about 20–25 %** (revised up from 10–15 %
+  after static checks). Host `secilc` 3.12 compiles the policy (rc 0) and
+  VNDK 30/linkerconfig is statically coherent. Still no phone boot: Samsung
+  API 30 vendor/ODM grafted on ColorOS 17 framework, runtime SELinux denials,
+  HAL/IMS/fingerprint and APEX mount untested, no runtime feedback.
 - **`secilc` on device** not run (ColorOS 17 policy 202604 + 30.0 mapping +
-  Samsung `vendor_sepolicy.cil`/`plat_pub_versioned.cil`): failure stops `init`
-  before framework.
-- **APEX / linkerconfig**: VNDK 30 APEX in `/system/apex` and
-  `ro.vndk.version=30` from Samsung vendor; mount and linkerconfig links
-  unproven.
-- **`media.c2`**: framework instance `software` vs Samsung vendor `sec_c2`;
-  cross-VINTF check may log an error at boot; nothing was removed (documented in
-  `reports/APPLIED.md`).
+  Samsung `vendor_sepolicy.cil`/`plat_pub_versioned.cil`); host x86_64
+  compilation is OK but ARM64 binary and runtime policy load are unproven.
+  Genfs files 202604/202704 fail with host `secilc` 3.12, but init uses
+  default 202404 whose file is absent (skipped), so genfs is not on the boot
+  path.
+- **APEX / linkerconfig**: VNDK 30 APEX in `/system/apex`, manifest/AVB/list
+  files and `ro.vndk.version=30` statically consistent with apexd 17 and
+  linkerconfig 17; actual mount/signature check and SELinux access on phone
+  unproven; `/system/etc/vndkcorevariant.libraries.txt` absent (warning only).
+- **VINTF**: `media.c2` produces no VINTF error (framework `software` and
+  vendor `default` live in separate manifests; libvintf 17 does not call HAL
+  presence checks). v1 fails `verifyBuildAtBoot` on sepolicy 30.0 and
+  vendor-ndk 30 -> logcat + non-blocking "internal problem" dialog; fix script
+  ready (`hw/vintf/fix-vintf-check.sh`), not in v1.
 - **IMS / radio not integrated**: no AIDL radio on Samsung vendor (HIDL 1.5
   Samsung present), no complete IMS stack; VoLTE/calls not expected to work,
   data unproven.
@@ -159,11 +218,14 @@ script and instructions are in `reports/BUILD-super.md` §5.
 
 ## 5. Recommended next steps
 
-1. Run `secilc` off-device (ColorOS policy + 30.0 mapping + Samsung vendor
-   policy) and fix errors before any boot attempt.
-2. First phone boot only when requested: check `/apex/com.android.vndk.v30`,
-   `checkvintf`, `dmesg`, `logcat -b all` (`avc: denied`, `vintf`, `media.c2`),
-   About phone branding, camera, radio, fingerprint.
+1. First phone boot only when requested; apply `hw/vintf/fix-vintf-check.sh`
+   at the next rebuild (it removes the non-blocking VINTF dialog/log). Host
+   `secilc` check is already done (rc 0).
+2. On the first phone boot: check `/apex/com.android.vndk.v30`, `dmesg`,
+   `logcat -b all` (`avc: denied`, `VintfObject`, `Vendor interface`,
+   `media.c2`), About phone branding, camera, radio, fingerprint.
+   Note: `/system/bin/checkvintf` is absent from ColorOS 17 (only
+   `/system/bin/vintf`).
 3. Compile and test CarrierConfig and fingerprint RROs; apply FOD props via
    `resetprop` for testing.
 4. Integrate Samsung IMS/radio, then evaluate data/calls/VoLTE.

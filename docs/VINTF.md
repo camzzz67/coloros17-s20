@@ -55,25 +55,63 @@ complète. Détail des fichiers et des HAL dans `reports/vintf-fragments.tsv`.
    vendor est API 30 et ne servira jamais les HAL Android 16/17).
 2. **Ajouter la matrice vide `level="4"`** :
    `hw/vintf/compatibility_matrix.4.xml` → `/system/etc/vintf/`.
-   Elle ne contient aucun HAL, aucun noyau, aucune règle SELinux ; elle rend
-   seulement `checkvintf` capable de trouver une matrice pour le niveau 4 du
-   vendor. Le port de référence originos sur le même vendor boote avec ce
-   montage (mais **aucun boot x1s avec ce port n'est prouvé ici**).
+   Elle ne contient aucun HAL, aucun noyau, aucune règle SELinux. Correction
+   (vérification statique du 2026-12-17) : contrairement à ce qui était écrit
+   ici, elle **n'est pas nécessaire pour que `checkvintf` trouve une matrice
+   niveau 4** — `compatibility_matrix.device.xml` (sans `level`) est affiliée
+   automatiquement au niveau 4 (`CompatibilityMatrix::combine()`) et fusionnée
+   avec elle. La v1 échoue tout de même à `VintfObject.verifyBuildAtBoot()` sur
+   deux points précis, corrigés par `hw/vintf/fix-vintf-check.sh` (voir
+   ci-dessous et `reports/VERIF-STATIQUE-v1.md`).
 3. **Garder les 29 entrées restantes** : elles sont côté framework/system et
    ne sont pas une exigence du vendor Samsung. Les fragments QTI retirés
    restent retirés (pas de HAL QTI côté Samsung).
 4. Alternative non retenue : passer à la FCM 202604 obligerait à fournir 63
    HAL AIDL absentes du vendor — impossible sans réécrire le vendor.
 
-## Correctif prêt
+## Vérification statique du 2026-12-17 (suite) — vrais échecs et correctif
 
-- `hw/vintf/compatibility_matrix.4.xml` (matrice vide).
-- `hw/vintf/install-matrix4.sh` : `check` / `apply` / `revert` sur un arbre
-  system extrait ; refuse un fichier différent ; n'écrit pas sur EROFS.
+`libvintf` Android 17 (`VintfObject::checkCompatibility`) ne vérifie que
+sepolicy, vendor-ndk/system-sdk, noyau et RuntimeInfo ; `checkIncompatibleHals`
+n'est jamais appelée et `checkUnusedHals` est ignoré pour `target-level=4`
+(< `Level::R`). Conséquence : **le conflit `media.c2` ne produit aucune erreur
+VINTF** (fragments séparés, instances `software` et `default` distinctes ; rien
+à retirer ni ajouter).
+
+La v1 échoue en revanche à `VintfObject.verifyBuildAtBoot()` (appelé par
+`Build.isBuildConsistent()`) sur :
+
+1. `Sepolicy version 30.0 doesn't satisify the requirements.` — la matrice
+   fusionnée (device.xml niveau 4 + `compatibility_matrix.4.xml` vide) accepte
+   31.0..34.0, 202404, 202504, 202604 mais pas 30.0.
+2. `Vndk version 30 is not supported. Supported versions in framework manifest are: []`
+   — `/system/etc/vintf/manifest.xml` (framework) n'a aucun `<vendor-ndk>`, la
+   matrice device Samsung exige 30.
+
+Effet : logcat `E Build: Vendor interface is incompatible, error=1` et dialogue
+système non bloquant « There's an internal problem with your device… »
+(`ActivityTaskManagerService.showSystemReadyErrorDialogsIfNeeded()`).
+`/system/bin/checkvintf` n'existe pas dans l'image ColorOS 17 (seul
+`/system/bin/vintf`).
+
+## Correctifs prêts
+
+- `hw/vintf/compatibility_matrix.4.xml` + `hw/vintf/install-matrix4.sh`
+  (matrice vide, déjà dans la v1 ; `check` / `apply` / `revert`).
+- `hw/vintf/fix-vintf-check.sh` : ajoute `<sepolicy-version>30.0</sepolicy-version>`
+  dans `etc/vintf/compatibility_matrix.device.xml` et
+  `<vendor-ndk><version>30</version></vendor-ndk>` dans
+  `etc/vintf/manifest.xml` (`check` / `apply` / `revert`, XML validé,
+  idempotent). Testé sur copies : avant → 2 erreurs, après → COMPATIBLE.
+  **Pas appliqué dans le zip v1** (pas de v2 construite, correctif non
+  bloquant pour le boot).
 - `hw/vintf/README.md` : mode d'emploi et réserve.
 
 ## Limites
 
-Aucun `checkvintf` n'a été exécuté (ni hôte ni téléphone), aucune image n'a
-été reconstruite pour ce correctif. Le conflit `media.c2` et les services
-QTI/Oplus absents restent à observer au boot/logcat.
+Aucun `checkvintf` n'a été exécuté sur un téléphone (binaire absent de l'image
+ColorOS 17) et aucune image n'a été reconstruite pour ces correctifs. Le
+correctif VINTF de la v1 est seulement validé par lecture des sources
+`libvintf` 17 et simulation XML sur copies. Les services QTI/Oplus absents
+restent à observer au boot/logcat. Détail complet dans
+`reports/VERIF-STATIQUE-v1.md`.
