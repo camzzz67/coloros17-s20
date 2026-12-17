@@ -239,7 +239,9 @@ zip/images; no flash, no rebuild, v1 unchanged.
 Rapport (français) : `reports/UNBLOCK-NETBPFLOAD.md`. La v1 était bloquée par
 la porte `uname` de `NetBpfLoad` (25Q2 exige 5.4, 25Q4 exige 5.10 ; noyau
 4.19.325). Le contre-audit a trouvé un contournement limité et réel, appliqué
-dans la v2.
+dans la v2. **Correction : voir §2.10 — le noyau Artisan falsifiait déjà
+`uname` en `5.10.200` pour `netbpfload` ; cette porte n'était pas un arrêt
+réel.**
 
 - **Correctif `hw/netbpfload/`** : `libuname510.so` (4 272 B, SHA-256
   `44b1405132215a6e7ac7c380261a61abc90952e082700c6fd00546b7f699fc25`)
@@ -302,6 +304,49 @@ dans la v2.
   remplacer nom/hash par ceux de la v2). Probabilité honnête de boot complet :
   **≈10–15 % (≈12 %)**, estimation et non mesure.
 
+### 2.10 Static BPF 4.19 verification (2026-12-17, later round)
+
+Full report (French): `reports/VERIF-BPF-4.19.md`. Read-only audit; no phone,
+flash, rebuild or v3; v1/v2 unchanged.
+
+- Kernel config extracted from `out/boot.img` (`work/audit/kernel-embedded.config`,
+  183,327 B, SHA-256 `5276c621…f833`) with `IKCONFIG_PROC=y`; kernel
+  `4.19.325-cip119-st3-ArtisanKRNL-v5.0.0-stock+`.
+- **Correction to §2.8–§2.9**: `CONFIG_FAKE_UNAME_5_10=y` and `newuname`
+  (`work/audit/kernel__sys.c:1262-1292`) already return `5.10.200` for comm
+  prefixes `bpfloader`, `netbpfload`, `netd`, `uprobestats`. The v1 `uname`
+  stop was not real; the v2 shim (`5.10.199`) is redundant but statically
+  compatible. `KernelUtils.h` uses only `uname()` (no `/proc/version`);
+  SDK 37.0 = 26Q2 passes 25Q2/25Q4; the 5.15 gate (source 26Q4, binary
+  string 26Q3) is inactive at 3700.
+- **BPF/BTF/CO-RE**: no `CONFIG_DEBUG_INFO_BTF` (no vmlinux BTF), but
+  `BPF_BTF_LOAD` and BTF kinds ≤ `DATASEC` are built with `CONFIG_BPF_SYSCALL=y`
+  (`kernel_bpf_Makefile`, `kernel_bpf_btf.c:3736-3749`); all four `.BTF.ext`
+  validate with 0 errors (offload 34 func/5765 line, clatd 5/388, dscpPolicy
+  1/205, netd 49/6010), all `core_relo_len=0`; libbpf only needs vmlinux BTF
+  for CO-RE/externs/struct_ops/LSM/TRACING (`aosp_libbpf.c:3391-3425`), none
+  present. All selected maps (including backported DEVMAP_HASH, RINGBUF,
+  SK_STORAGE, `BPF_F_MMAPABLE`), prog types, attach types and 27 helpers are
+  present in Artisan 4.19 sources with non-GPL protos (e.g.
+  `bpf_skb_change_proto_proto`, `net_core_filter.c:3412-3419`). All five
+  mainline objects (`offload.o`, `test.o`, `clatd.o`, `dscpPolicy.o`,
+  `netd.o`) are mandatory; `@funcs.o` is not loaded (`kver<6.6.118`). No
+  concrete limited fix or second hard stop found; verifier/BTF/libbpf ARM64
+  runtime remains unproven.
+- **Init waits**: `wait_for_prop` is global and has no timeout
+  (`init_init.cpp:1304` skips all `ExecuteOneCommand` while waiting). Vendor
+  `on post-fs` waits `vendor.tzdaemon Ready` and `vendor.tzts_daemon Ready`
+  (`teegris_v4.rc:7,11`, `init.exynos990.rc:386,390`) block late-fs,
+  post-fs-data, load-bpf-programs and zygote-start if TEEGRIS fails; TEEGRIS
+  config (`TEEGRIS_VERSION=4`, `TZDEV`, `TZLOG`, `TZDEV_BOOST`, `TZIRS`,
+  `SAMSUNG_TUI`) and vendor binaries are present, runtime unproven. Other
+  waits (`apexd.status`, `keystore.module_hash.sent`, `odsign.*`,
+  `ro.casefolding.adjusted`, `hwservicemanager.ready`, `init_user0`) are
+  probable/conditional per report.
+- **Decision**: no concrete limited fix, **no v3**. Probability revised
+  modestly from 10–15% (≈12%) to **≈12–18% (≈15%)**, estimate not
+  measurement; v1/v2 unchanged.
+
 ## 3. Fixes status
 
 | Area | Files | Status |
@@ -318,23 +363,27 @@ dans la v2.
 
 - **No real boot, no flash, no phone test.** Nothing in this repository proves
   the port boots; hashes and checks prove file/table integrity only.
-- **Honest boot probability: ≈10–15 % (≈12 %)** for complete boot to Android.
-  This is an estimate, not a measurement. v2 lifts the deterministic v1
-  `netbpfload` version stop (statically credible bypass, roughly 80–90 % that
-  all BPF loads pass), but even after BPF loading the remaining boot
-  (TEEGRIS, FBE/Keymaster, missing AIDL HALs, SELinux runtime, APEX mount,
-  VINTF cosmetic) is estimated at 15–20 %, which keeps full-boot probability
-  low.
+- **Honest boot probability: ≈12–18 % (≈15 %)** for complete boot to Android.
+  This is an estimate, not a measurement. The §2.10 audit showed the kernel
+  already fakes `uname` to `5.10.200` for `netbpfload` (the v2 `5.10.199`
+  shim is redundant but compatible) and that `DEBUG_INFO_BTF` absence is not
+  a second hard stop (object BTF/no CO-RE; maps/helpers/backports present).
+  BPF chain is estimated at 85–90 % statically; the remaining boot after BPF
+  (TEEGRIS global wait, FBE/Keymaster/`init_user0`, missing AIDL HALs,
+  SELinux runtime, APEX mount, VINTF cosmetic) is estimated at 15–20 %,
+  which keeps full-boot probability low. See `reports/VERIF-BPF-4.19.md`.
 - **Mandatory mainline BPF objects / verifier**: `offload.o`, `test.o`,
   `clatd.o`, `dscpPolicy.o` and `netd.o` are all mandatory; any failure in
   the Artisan 4.19 BPF verifier, `BPF_BTF_LOAD` or libbpf returns 38 after a
   20 s wait, logs `CRITICAL FAILURE LOADING BPF PROGRAMS` and triggers
-  `reboot_on_failure`. Static audit found the needed maps/helpers/prog types
-  and no CO-RE relocations, but nothing was executed on ARM64.
+  `reboot_on_failure`. Static audit (§2.10) found the five objects
+  statically compatible (maps/types/helpers/BTF kinds backported, `.BTF.ext`
+  valid, no CO-RE, no vmlinux BTF needed), but nothing was executed on ARM64.
 - **TEEGRIS / `tzdaemon`**: vendor `on post-fs` waits for
   `vendor.tzdaemon Ready` and `vendor.tzts_daemon Ready`; binaries and
   `/vendor/tee` are present, but runtime startup under SELinux/VNDK is
-  unproven and a failed wait can block or delay boot.
+  unproven. `wait_for_prop` is global and has no timeout, so a failed wait
+  blocks late-fs, post-fs-data, load-bpf-programs and zygote-start.
 - **FBE / Keymaster / `init_user0`**: fstab has no `fileencryption=` /
   `metadata_encryption=`; Keymaster 4.0 HIDL and `keystore2` compatibility are
   present, but `keystore2`, Keymaster 4.0, `init_user0` and `/data` CE/DE are
@@ -386,9 +435,10 @@ dans la v2.
    `ro.crypto.state`). Look for `NetBpfLoad`, `CRITICAL FAILURE LOADING BPF
    PROGRAMS`, verifier/BTF/libbpf errors, `avc: denied`, `vendor.tzdaemon`,
    `init_user0`, `keystore2`, missing HALs and `zygote`/`system_server`.
-3. If v2 still stops at `bpfloader-failed`: use the logs to identify the
-   failing mainline object/verifier/BTF path and fix the kernel/verifier or
-   object compatibility. If `netbpfload` passes: focus on TEEGRIS,
+3. Review `reports/VERIF-BPF-4.19.md` (no v3; v2 unchanged). If v2 still
+   stops at `bpfloader-failed`: use the logs to identify the failing mainline
+   object/verifier/BTF path and fix the kernel/verifier or object
+   compatibility. If `netbpfload` passes: focus on TEEGRIS,
    FBE/Keymaster, SELinux denials and missing AIDL HALs.
 4. Apply `hw/vintf/fix-vintf-check.sh` in a later build to remove the
    cosmetic VINTF log/dialog (not in v1 or v2); VNDK 30 and mapping 30.0 are
