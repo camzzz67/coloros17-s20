@@ -188,7 +188,7 @@ Derived file: the decompressed `boot` IKCONFIG is 183,280 bytes, SHA-256
   This port must show `camzzz` / `for x1s by tt:@flobrg59` and the repository
   version line instead.
 - Credit obligation: credit Miguel Barreto and his thread in our README, docs
-  and in the ROM if any of his work or ideas is used.
+  and in the ROM if any of his work or ideas are used.
 
 ### What is not reusable as-is
 
@@ -222,16 +222,25 @@ installer and `super` build method.
 | `docs/SOURCES.md`, `CREDITS.md`, `THIRD-PARTY.md` | Provenance and licence format | Template for this repository's documentation |
 | `LICENSE` | GPL-3.0-or-later notice for scripts/docs | Adapted as this repository's `LICENSE` |
 
-Already reused in this round (documented, no files copied yet): the `super`
-budget (`9,437,184,000` bytes), the reference vendor/odm sizes
-(`1,072,431,104` and `540,672` bytes from Samsung `x1s`), the ArtisanKRNL
-and ArtisanROM links, the TWRP/lpmake method, the documentation structure and
-the GPL-3.0-or-later licence wording. The measurement tools in
-`tools/stream/` are new for this repository.
+Reused in this round: the `super` budget (`9,437,184,000` bytes), the
+reference vendor/odm sizes (`1,072,431,104` and `540,672` bytes from Samsung
+`x1s`), the ArtisanKRNL and ArtisanROM links, the TWRP/lpmake method, the
+documentation structure and the GPL-3.0-or-later licence wording.
 
-When scripts or data from `originos7-s20` are copied, they will keep their
-GPL-3.0-or-later licence and a "source: camzzz67/originos7-s20, commit ..."
-note in the file header, and the copied list will be kept in this file.
+Files copied from `originos7-s20` (read-only reference, `main` branch read on
+2026-12-16; source note kept in each file header):
+
+| File in `coloros17-s20` | Source in `originos7-s20` | Licence | Change |
+|---|---|---|---|
+| `tools/erofs-compat/check-system-erofs.sh` | `tools/erofs-compat/check-system-erofs.sh` | GPL-2.0 | none |
+| `tools/erofs-compat/erofs_check_419.py` | `tools/erofs-compat/erofs_check_419.py` | GPL-2.0 | `mmap` the image instead of reading it into RAM; checks unchanged |
+| `tools/erofs-compat/kernel-4.19-erofs.config` | `kernel/config/erofs.config` | GPL-2.0 | none |
+| `hw/ref/fstab.exynos990.x1s-artisan` | `hw/ref/fstab.exynos990.x1s-artisan` | GPL-3.0-or-later | added `system_ext` and the eight ColorOS `my_*` rows |
+
+The measurement tools in `tools/stream/` (`feed.py`, `analyze.py`,
+`gms_vintf.py`, `extract.py`) are new for this repository
+(GPL-3.0-or-later). `hw/boot/README.md` is new; the `originos7-s20` boot
+editor was not copied because it is vivo-specific.
 
 ## 4. `camzzz67/hyperos4-s20` (read-only)
 
@@ -247,7 +256,9 @@ backport.
 
 | Tool | Version | Licence | Use |
 |---|---|---|---|
-| erofs-utils (`dump.erofs`, `fsck.erofs`, `mkfs.erofs`) | 1.9.4 (from Debian packages in the container; 1.8.10 also present) | GPL-2.0-or-later | EROFS inspection (`dump.erofs -s`, `--ls`, `--cat`) |
+| erofs-utils (`dump.erofs`, `fsck.erofs`, `mkfs.erofs`) | 1.9.4 (inspection) and 1.8.10 (legacy rebuild: `mkfs.erofs -zlz4hc -E legacy-compress`, `fsck.erofs`) | GPL-2.0-or-later | EROFS inspection and rebuild |
+| util-linux `unshare` | container version | GPL-2.0 | User namespace for `mkfs.erofs` so `security.capability` xattrs are readable |
+| Python | 3.12 (container) | PSF-2.0 | Streaming extraction, metadata restore, reports |
 | libdeflate | 1.19 (`libdeflate0` package) | MIT | Shared library needed by erofs-utils 1.9.4 |
 | zstd | system `/usr/bin/zstd` | BSD-3-Clause / GPL-2.0 dual | Decompress payload `REPLACE_ZSTD` operations |
 | `update_engine` payload format (`update_metadata.proto`) | AOSP | Apache-2.0 | Manifest structure reference |
@@ -255,7 +266,9 @@ backport.
 | Google Drive / XDA thread of Miguel | — | third-party site data | Finding his 16.0.5 zip and facts |
 | Node.js `zlib` Brotli decoder | node v24.22.1 (container) | Node.js (MIT-style) | Prefix decode of his `.new.dat.br` streams |
 
-No binary from third parties is stored in this repository.
+No binary from third parties is stored in this repository. The erofs-utils
+1.8.10 binaries and libraries used for the rebuild were taken from the
+container/scratch directory and are not committed.
 
 ## 6. Missing provenance (to fill)
 
