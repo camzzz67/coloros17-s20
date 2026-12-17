@@ -100,7 +100,7 @@ uncompressed:
 | `OplusDocumentsReader` | `andes.oplus.documentsreader` | 145,678,609 | 138.9 | 8 / 7 / 0 / 0 |
 | `OcrScanner` | `com.coloros.ocrscanner` | 118,156,796 | 112.7 | 7 / 7 / 1 / 0 |
 | `OppoTranslation` | `com.coloros.translate` | 113,967,028 | 108.7 | 8 / 8 / 0 / 0 |
-| `EAOnePlusStore` | `com.oneplus.store` | 71,896,633 | 68.6 | 6 / 2 / 0 / 0 |
+| `EAOnePlusStore` | `com.oneplus.store` | 71,896,633 | 68.6 | 7 / 2 / 0 / 0 |
 
 Result: `my_stock` rebuilt **2,623,320,064 B**, which is 53,370,880 B
 (50.90 MiB) below the plan target of 2,676,690,944 B. Reduction is
