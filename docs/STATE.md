@@ -347,6 +347,47 @@ flash, rebuild or v3; v1/v2 unchanged.
   modestly from 10–15% (≈12%) to **≈12–18% (≈15%)**, estimate not
   measurement; v1/v2 unchanged.
 
+### 2.11 Static TEEGRIS verification (2026-12-17, later round)
+
+Full report (French): `reports/VERIF-TEEGRIS.md`. Read-only audit; no phone,
+flash, rebuild or v3; v1/v2/boot unchanged (DTBO Artisan not locally present).
+
+- **Chain present and statically coherent**: `tzdaemon`, `tzts_daemon`,
+  `libteecl`, Keymaster 4.0/strongbox services and `/vendor/tee` (30 files,
+  16,150,425 B incl. KEYMST) plus `.rc`, `ueventd`, property contexts and
+  SELinux rules are present; only debug `/vendor/bin/tz_message_receiver` is
+  absent (no wait). Artisan has `TZDEV=y`, `TZLOG=y`, `TZIRS=y`,
+  `TZDEV_BOOST=y`, `TEEGRIS_VERSION=4`, `SAMSUNG_TUI=y`; sources create
+  `tzdev`, `tziwsock`, `tziwshmem`, and `tuihw` (TUI, not legacy `TZTUI`).
+  `TZ_NWFS`, `TZ_SCMA`, `TZDEV_DEPLOY_TZAR`, `HERMES` are optional.
+- **No hard stop visible**: `tzdaemon` sets `vendor.tzdaemon=Ready`
+  (xrefs 0x66c8/0x66cc), `tzts_daemon` sets `vendor.tzts_daemon=Ready`
+  (xrefs 0x2cac/0x2cb0); vendor `on post-fs` waits both
+  (`init.exynos990.rc:386,390`, `teegris_v4.rc:7,11`). SELinux allows
+  property sets (CIL 13452/13491/16091), transitions
+  (16134-16138/13478-13482), devices/data/efs; `/vendor/tee` is readable via
+  platform generic `base_typeattr_241 vendor_file_type` rule
+  (`plat_sepolicy.cil:85618,24524,24529`, vendor CIL 793). Absent
+  `/proc/iccc_ready` write is ignored (`do_write`/`ErrorIgnoreEnoent`); no
+  ColorOS 17 property rename/conflict. Runtime execution unproven.
+- **Keymaster/keystore2**: `libkeymaster_helper.so` `nwd_tz_open` references
+  `%vendor.tzts_daemon`, `Ready`, `KEYMST` and `TEEC_OpenSession`; `keystore2`
+  is `critical window=0` and logs `No TEE KeyMint implementation found!` /
+  `Terminating due to failure to set keystore.module_hash.sent property,
+  blocking boot:`. Keymaster 4.0 compat works only if the HAL connects;
+  `keystore.module_hash.sent` (`init.rc:1666`) is a second global wait.
+- **Proof**: without `Ready`, pre-zygote block is certain (global waits, no
+  timeout). With fake `Ready`, boot is not proven impossible but not safe:
+  Keymaster/StrongBox/keystore2 cannot serve without TEE, keystore2 is
+  critical and FBE keys/fingerprint/gatekeeper/Proca fail; `init_user0` still
+  runs (fstab has no FBE). No safe limited bypass (vendor_init SELinux does
+  not allow setting the two TEEGRIS props; vendor rc edits outside system-only
+  scope; no name/config mismatch).
+- **Decision**: no limited fix, **no v3**. Probability revised modestly from
+  ≈12–18% (≈15%) to **≈15–22% (≈18%)**, estimate not measurement; v1/v2
+  unchanged. End of useful static checks; next step is Matt's v2 test with
+  logs.
+
 ## 3. Fixes status
 
 | Area | Files | Status |
@@ -363,15 +404,14 @@ flash, rebuild or v3; v1/v2 unchanged.
 
 - **No real boot, no flash, no phone test.** Nothing in this repository proves
   the port boots; hashes and checks prove file/table integrity only.
-- **Honest boot probability: ≈12–18 % (≈15 %)** for complete boot to Android.
-  This is an estimate, not a measurement. The §2.10 audit showed the kernel
-  already fakes `uname` to `5.10.200` for `netbpfload` (the v2 `5.10.199`
-  shim is redundant but compatible) and that `DEBUG_INFO_BTF` absence is not
-  a second hard stop (object BTF/no CO-RE; maps/helpers/backports present).
-  BPF chain is estimated at 85–90 % statically; the remaining boot after BPF
-  (TEEGRIS global wait, FBE/Keymaster/`init_user0`, missing AIDL HALs,
-  SELinux runtime, APEX mount, VINTF cosmetic) is estimated at 15–20 %,
-  which keeps full-boot probability low. See `reports/VERIF-BPF-4.19.md`.
+- **Honest boot probability: ≈15–22 % (≈18 %)** for complete boot to Android.
+  Estimate, not measurement. §2.10 showed `CONFIG_FAKE_UNAME_5_10=y`
+  (the v2 shim is redundant but compatible) and no BTF/CO-RE hard stop;
+  §2.11 found TEEGRIS complete/coherent statically with no hard stop and no
+  safe bypass. BPF chain ≈85–90 %; remaining boot after BPF (TEEGRIS/
+  Keymaster/keystore2 runtime, `init_user0`, missing AIDL HALs, SELinux
+  runtime, APEX mount, VINTF cosmetic) ≈18–25 %. See
+  `reports/VERIF-BPF-4.19.md` and `reports/VERIF-TEEGRIS.md`.
 - **Mandatory mainline BPF objects / verifier**: `offload.o`, `test.o`,
   `clatd.o`, `dscpPolicy.o` and `netd.o` are all mandatory; any failure in
   the Artisan 4.19 BPF verifier, `BPF_BTF_LOAD` or libbpf returns 38 after a
@@ -380,14 +420,21 @@ flash, rebuild or v3; v1/v2 unchanged.
   statically compatible (maps/types/helpers/BTF kinds backported, `.BTF.ext`
   valid, no CO-RE, no vmlinux BTF needed), but nothing was executed on ARM64.
 - **TEEGRIS / `tzdaemon`**: vendor `on post-fs` waits for
-  `vendor.tzdaemon Ready` and `vendor.tzts_daemon Ready`; binaries and
-  `/vendor/tee` are present, but runtime startup under SELinux/VNDK is
-  unproven. `wait_for_prop` is global and has no timeout, so a failed wait
-  blocks late-fs, post-fs-data, load-bpf-programs and zygote-start.
+  `vendor.tzdaemon Ready` then `vendor.tzts_daemon Ready`; binaries, 30 TAs,
+  `.rc`, ueventd permissions, property contexts, SELinux rules and Artisan
+  `TZDEV`/`TZLOG`/`TZIRS`/`TEEGRIS_VERSION=4`/`SAMSUNG_TUI` (incl.
+  `/dev/tuihw`) are present and coherent. No hard stop statically, but
+  runtime TEE/SELinux is unproven; the global uncompromising wait blocks
+  late-fs, post-fs-data, netbpfload and zygote-start if it fails. Faking
+  `Ready` is unsafe: Keymaster 4.0/StrongBox/`keystore2` need TEE, keystore2
+  is critical and `keystore.module_hash.sent` still blocks
+  (`reports/VERIF-TEEGRIS.md`).
 - **FBE / Keymaster / `init_user0`**: fstab has no `fileencryption=` /
-  `metadata_encryption=`; Keymaster 4.0 HIDL and `keystore2` compatibility are
-  present, but `keystore2`, Keymaster 4.0, `init_user0` and `/data` CE/DE are
-  unproven. An error here blocks boot.
+  `metadata_encryption=` (FBE not enabled), but `init_user0` still runs;
+  Keymaster 4.0 HIDL and `keystore2` compat are present, yet
+  `libkeymaster_helper.so` needs `tzts_daemon=Ready` and a TEE session for
+  `KEYMST`; keystore2/Keymaster/`init_user0`/CE-DE remain unproven. An error
+  here blocks boot.
 - **Missing ColorOS 17 AIDL HALs in Samsung vendor**: `audio.core`,
   `composer3`, `allocator`, `camera.provider`, `sensors`, `keymint`,
   `health`/`power`; VINTF HAL checks are disabled by the empty matrix, so not
@@ -428,18 +475,22 @@ flash, rebuild or v3; v1/v2 unchanged.
 1. **Matt tests v2 in TWRP** with `ColorOS17-S20-v2.zip` after checking size,
    SHA-256 and MD5, keeping the zip and backups on microSD. `Format Data` is
    mandatory before the first flash. Save `/tmp/recovery.log` before reboot.
-2. Collect the v1/v2 logs described in `reports/UNBLOCK-NETBPFLOAD.md` §6.3
-   and `docs/FIRST-BOOT-CHECK.md`: `/tmp/recovery.log`, pstore or
-   `/proc/last_kmsg`, `dmesg`, `logcat -b all -d` if adb works, and properties
-   (`bpf.progs_loaded`, `sys.boot_completed`, `init.svc.zygote`,
-   `ro.crypto.state`). Look for `NetBpfLoad`, `CRITICAL FAILURE LOADING BPF
-   PROGRAMS`, verifier/BTF/libbpf errors, `avc: denied`, `vendor.tzdaemon`,
-   `init_user0`, `keystore2`, missing HALs and `zygote`/`system_server`.
-3. Review `reports/VERIF-BPF-4.19.md` (no v3; v2 unchanged). If v2 still
-   stops at `bpfloader-failed`: use the logs to identify the failing mainline
-   object/verifier/BTF path and fix the kernel/verifier or object
-   compatibility. If `netbpfload` passes: focus on TEEGRIS,
-   FBE/Keymaster, SELinux denials and missing AIDL HALs.
+2. Collect the logs in `reports/UNBLOCK-NETBPFLOAD.md` §6.3,
+   `reports/VERIF-TEEGRIS.md` §5.3 and `docs/FIRST-BOOT-CHECK.md`:
+   `/tmp/recovery.log`, pstore/`/proc/last_kmsg`, `dmesg`, `logcat -b all -d`
+   if adb works, plus properties (`vendor.tzdaemon`, `vendor.tzts_daemon`,
+   `vendor.TEEGRIS.loaded`, `init.svc.tz_service`, `init.svc.tzts_service`,
+   `init.svc.keystore2`, `keystore.module_hash.sent`, `bpf.progs_loaded`,
+   `sys.boot_completed`, `init.svc.zygote`, `ro.crypto.state`). Look for
+   `NetBpfLoad`, `CRITICAL FAILURE LOADING BPF PROGRAMS`, verifier/BTF/libbpf,
+   `tzdaemon`/`tzts_daemon`/`TEEGRIS`/`ACSD_DRV`, `Keymaster`, `keystore2`,
+   `module_hash`, `init_user0`, `avc: denied`, missing HALs, `zygote`/
+   `system_server`.
+3. Review `reports/VERIF-BPF-4.19.md` and `reports/VERIF-TEEGRIS.md` (no v3;
+   v2 unchanged). If v2 stops at `bpfloader-failed`, use BPF logs; if BPF
+   passes, use TEEGRIS/Keymaster logs to see whether `Ready` and
+   `keystore.module_hash.sent` pass, then focus on SELinux denials and missing
+   AIDL HALs.
 4. Apply `hw/vintf/fix-vintf-check.sh` in a later build to remove the
    cosmetic VINTF log/dialog (not in v1 or v2); VNDK 30 and mapping 30.0 are
    in v2.
