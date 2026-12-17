@@ -9,11 +9,15 @@ Unofficial port of ColorOS 17 (Android 17, SDK 37) to the Samsung Galaxy S20
 - Final package (planned): `ColorOS17-S20.zip`, hosted on GoFile like the other
   ports. It does not exist yet.
 
-Status: foundation, measurement and architecture decision stage. The base
-package is identified and measured, Miguel's ColorOS 16 zip was inspected by
-Range, the hardware layer is selected (`originos7-s20` route) and the `super`
-plan is written. No ROM zip is built and no boot on a phone is recorded.
-Nothing in this repository proves that the port boots.
+Status: rebuild and neutralisation preparation stage. The base package is
+identified and measured, Miguel's ColorOS 16 zip was inspected by Range, the
+hardware layer is selected (`originos7-s20` route), the `super` plan is written
+and the 11 ColorOS partitions were rebuilt in legacy EROFS and measured
+(`feature_incompat=0`, EROFS guard OK, `fsck.erofs` OK). `my_stock` is trimmed
+by 5 `del-app` packages; the first-stage fstab with the 8 `my_*` rows and the
+Qualcomm/Oplus neutralisation lists are prepared. No `super.img`, ROM zip or
+boot image is built, and no boot on a phone is recorded. Nothing in this
+repository proves that the port boots.
 
 ## Target and base
 
@@ -82,11 +86,19 @@ reports/measure-partitions.tsv  all 66 partitions, sizes, operations
 reports/measure-erofs.tsv     EROFS superblocks per partition
 reports/measure-props.txt     selected properties with the file they come from
 reports/miguel-zip-entries.tsv  Miguel zip central directory (26 entries)
+reports/rebuild-erofs.tsv     rebuilt legacy EROFS sizes, checks and SHA-256
+reports/rebuild-my_stock.tsv  my_stock directory/package sizes, trim and refs
+reports/neutralize-rc.tsv     .rc files/services launching absent QTI/Oplus HALs
+reports/neutralize-remove.tsv packages, permissions and VINTF to remove/review
+hw/ref/fstab.exynos990.x1s-artisan  ArtisanKRNL first-stage fstab + 8 my_* rows
+hw/boot/README.md             how the fstab rows apply to the boot ramdisk
 tools/stream/feed.py          streaming OTA reader: ZIP, payload manifest,
                               partition prefixes (no full zip on disk)
 tools/stream/analyze.py       EROFS sparse-prefix measurement
 tools/stream/gms_vintf.py     directory listing for GMS/VINTF facts
+tools/stream/extract.py       full partition extraction from the OTA payload
 tools/stream/README.md        method and commands
+tools/erofs-compat/           Linux 4.19 EROFS guard copied from originos7-s20
 ```
 
 ## Decisions already made

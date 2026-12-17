@@ -140,9 +140,11 @@ mapping failure that cannot be resolved).
 
 ## 3. Risks and checks before the first boot
 
-- **EROFS**: rebuild all kept ColorOS EROFS images legacy layout, run
-  `fsck.erofs` and the EROFS guard on each rebuilt image; check `dump.erofs -s`
-  reports `feature_incompat 0x0`. Keep Samsung `vendor`/`odm` unchanged.
+- **EROFS**: done for the 11 kept ColorOS EROFS partitions (legacy
+  `-zlz4hc -E legacy-compress`, `feature_incompat=0`, EROFS guard OK,
+  `fsck.erofs` OK, 0 metadata diffs; see
+  [`reports/rebuild-erofs.tsv`](../reports/rebuild-erofs.tsv)). Keep Samsung
+  `vendor`/`odm` unchanged.
 - **Vendor interface**: ColorOS 17 system provides its own VNDK APEX files;
   verify the API 30 VNDK APEX and the `30.0.cil` compiled mapping against the
   ColorOS policy (not measured yet).
@@ -154,6 +156,8 @@ mapping failure that cannot be resolved).
 - **Boot image**: ColorOS 17 `boot`/`vendor_boot` (96 MiB each) do not fit the
   S20 `boot` partition (61,865,984 B). The boot image comes from the
   ArtisanKRNL 4.19 build, with a first-stage fstab extended for the ColorOS
-  `my_*` logical partitions.
+  `my_*` logical partitions
+  ([`hw/ref/fstab.exynos990.x1s-artisan`](../hw/ref/fstab.exynos990.x1s-artisan);
+  not yet injected into a boot image).
 - **No boot proof**: no phone test exists for this port. Miguel's ColorOS 16
   boot report is his own; `originos7-s20` records no boot on a phone either.
