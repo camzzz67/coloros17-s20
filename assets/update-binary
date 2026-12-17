@@ -1,0 +1,157 @@
+#!/sbin/sh
+# update-binary - shell installer for the ColorOS 17 x1s zip (GPL-3.0-or-later).
+# Adapted from camzzz67/originos7-s20 assets/update-binary for ColorOS 17
+# (13 logical partitions, backup folder ColorOS17-backup, log /tmp/recovery.log).
+#
+# This zip carries its own installer. It needs no file from another ROM: the
+# script below, assets/install-logical.sh and assets/check-super.sh are enough.
+#
+# TWRP runs this file directly. The updater-script beside it is a stub: a zip
+# with a shell update-binary does not go through an edify interpreter.
+#
+# What it does, in this order:
+#   1. checks the model (SM-G980F / SM-G981B, device x1s)
+#   2. finds the zip and reads its central directory
+#   3. reads FLASH-INFO.txt: format, version and expected super sizes
+#   4. backs up boot and dtbo to /sdcard/ColorOS17-backup/ (/tmp only when
+#      /sdcard is not mounted)
+#   5. runs check-super.sh: FLASH-INFO version/sizes against the real partition
+#      and the liblp table of super.img
+#   6. runs install-logical.sh: five checks, one write of super, one read-back
+#   7. writes boot.img and dtbo.img, then reads both back
+#
+# Every log line goes to /tmp/recovery.log and to the screen.
+#
+# Exit codes:
+#   0  every check passed, super, boot and dtbo are written and read back
+#   3  wrong model, no readable zip, missing tool, or a zip entry that is absent
+#  35  a logical partition is smaller than its image (install-logical.sh)
+#  36  dd failed while writing boot or dtbo
+#  37  boot or dtbo read back with another sha256 than images.sha256
+#  39  the boot or dtbo backup failed
+#  41  images.sha256 has no line for super/boot/dtbo
+#  42  no super partition on this phone, or it is not a block device
+#  43  the size of the super partition cannot be read
+#  45  the write of super.img failed
+#  46  the read-back of super differs from images.sha256
+#  47 to 49  install-logical.sh refused FLASH-INFO.txt or the super table
+#  13 to 15  check-super.sh refused FLASH-INFO.txt or the super table (reported as E1002)
+
+set -u
+LOG=/tmp/recovery.log
+: > "$LOG"
+say() { echo "$*" | tee -a "$LOG"; }
+abort() { say "ABORT: $*"; say "REFUSED code 3"; exit 3; }
+die() { say "$2"; say "REFUSED code $1"; exit "$1"; }
+
+# TWRP's sh compares with 32-bit signed integers. Byte sizes use awk (64-bit).
+is_num() {
+  case "$1" in ''|*[!0-9]*) return 1 ;; esac
+  return 0
+}
+num_gt() { awk -v a="$1" -v b="$2" 'BEGIN { exit !(a + 0 > b + 0) }'; }
+blocks_mib() { awk -v n="$1" 'BEGIN { printf "%.0f\n", int((n + 0 + 1048575) / 1048576) }'; }
+
+say "ColorOS 17 for Samsung Galaxy S20 (x1s) - shell installer"
+say "log: $LOG"
+
+# ------------------------------------------------------------- 1. the model
+MODEL=$(getprop ro.boot.em.model 2>/dev/null)
+DEVP=$(getprop ro.product.device 2>/dev/null)
+case "$MODEL" in
+  SM-G980F|SM-G981B) ;;
+  *) [ "${DEVP:-}" = x1s ] || abort "E3004: this package is only for SM-G980F / SM-G981B (x1s), this phone says model='${MODEL:-?}' device='${DEVP:-?}'." ;;
+esac
+say "model $MODEL, device $DEVP"
+
+# --------------------------------------------------------------- 2. the zip
+Z="${ZIPFILE:-}"
+if [ -z "$Z" ] || [ ! -r "$Z" ]; then
+  for c in /tmp/*.zip /sdcard/*.zip /external_sd/*.zip; do
+    [ -r "$c" ] || continue
+    if unzip -l "$c" super.img >/dev/null 2>&1; then Z="$c"; break; fi
+  done
+fi
+[ -n "${Z:-}" ] && [ -r "$Z" ] || abort "E3003: no readable zip with super.img (ZIPFILE='${ZIPFILE:-}')."
+ZIPFILE="$Z"; export ZIPFILE
+say "zip $Z ($(stat -c%s "$Z" 2>/dev/null) bytes)"
+
+for t in unzip dd sha256sum; do
+  command -v "$t" >/dev/null 2>&1 || abort "E3005: $t is missing from this recovery."
+done
+
+# ------------------------------------------------ 3. FLASH-INFO.txt, version
+unzip -p "$Z" FLASH-INFO.txt > /tmp/flash-info.txt 2>>"$LOG" || abort "E1004: FLASH-INFO.txt is not in the zip. Nothing was written."
+FI=$(cat /tmp/flash-info.txt)
+fi_get() { printf '%s\n' "$FI" | awk -F= -v k="$1" '$1==k { n++; v=substr($0, length(k)+2) } END { if (n!=1) exit 1; print v }'; }
+fi_format=$(fi_get FORMAT) || abort "E1004: FLASH-INFO.txt has no single FORMAT. Nothing was written."
+[ "$fi_format" = 1 ] || abort "E1004: unsupported FLASH-INFO FORMAT '$fi_format' (want 1). Nothing was written."
+fi_version=$(fi_get VERSION) || abort "E1004: FLASH-INFO.txt has no single VERSION. Nothing was written."
+case "$fi_version" in ""|*[!A-Za-z0-9._/-]*) abort "E1004: FLASH-INFO.txt VERSION is invalid. Nothing was written." ;; esac
+fi_sp=$(fi_get SUPER_PARTITION) || abort "E1004: FLASH-INFO.txt has no SUPER_PARTITION. Nothing was written."
+fi_si=$(fi_get SUPER_IMAGE) || abort "E1004: FLASH-INFO.txt has no SUPER_IMAGE. Nothing was written."
+case "$fi_sp" in ''|*[!0-9]*) abort "E1004: FLASH-INFO.txt SUPER_PARTITION is not numeric. Nothing was written." ;; esac
+case "$fi_si" in ''|*[!0-9]*) abort "E1004: FLASH-INFO.txt SUPER_IMAGE is not numeric. Nothing was written." ;; esac
+SZIMG=$(unzip -l "$Z" super.img 2>/dev/null | awk '$4=="super.img" { print $1; exit }')
+[ -n "${SZIMG:-}" ] || abort "E1004: super.img is not in the zip. Nothing was written."
+[ "$fi_si" = "$SZIMG" ] || abort "E1004: FLASH-INFO.txt announces super.img $fi_si bytes, the zip has $SZIMG bytes. Nothing was written."
+say "FLASH-INFO: format $fi_format version $fi_version, super partition $fi_sp bytes, super.img $fi_si bytes"
+
+# ------------------------------------------------------------ 4. the backup
+# Everything goes to /sdcard/ColorOS17-backup. /tmp/ColorOS17-backup is used
+# only when /sdcard is not mounted.
+BK=/sdcard/ColorOS17-backup
+if ! awk '$2 == "/sdcard" { found=1 } END { exit found ? 0 : 1 }' /proc/mounts 2>/dev/null; then
+  BK=/tmp/ColorOS17-backup
+fi
+mkdir -p "$BK" 2>/dev/null || abort "E5000: cannot create $BK."
+say "backup of boot and dtbo to $BK"
+dd if=/dev/block/by-name/boot of="$BK/boot.img" bs=1048576 2>>"$LOG" || abort "E5001: boot backup failed. Nothing was written."
+dd if=/dev/block/by-name/dtbo of="$BK/dtbo.img" bs=1048576 2>>"$LOG" || abort "E5002: dtbo backup failed. Nothing was written."
+say "backup done"
+
+# --------------------------------------------- 5. the size of super, first
+unzip -p "$Z" check-super.sh > /tmp/check-super.sh 2>>"$LOG" || abort "E1002: check-super.sh is not in the zip. Nothing was written."
+chmod 0755 /tmp/check-super.sh
+say "running check-super.sh"
+sh /tmp/check-super.sh >>"$LOG" 2>&1 || abort "E1002: check-super.sh refused the zip (FLASH-INFO version or size mismatch, or super partition unreadable). Nothing was written."
+tail -2 "$LOG" | sed 's/^/  /'
+
+# ------------------------------------------ 6. five checks, one write of super
+unzip -p "$Z" install-logical.sh > /tmp/install-logical.sh 2>>"$LOG" || abort "E1100: install-logical.sh is not in the zip. Nothing was written."
+chmod 0755 /tmp/install-logical.sh
+say "running install-logical.sh (shared log: /tmp/recovery.log)"
+sh /tmp/install-logical.sh >>"$LOG" 2>&1
+rc=$?
+[ "$rc" = 0 ] || die "$rc" "E1100: install refused or incomplete (code $rc). Read /tmp/recovery.log. boot and dtbo are backed up; nothing was written after the refusal."
+say "super written and read back"
+
+# --------------------------------------------------------- 7. boot and dtbo
+BSZ=$(unzip -l "$Z" boot.img 2>/dev/null | awk '$4=="boot.img"{print $1; exit}')
+DSZ=$(unzip -l "$Z" dtbo.img 2>/dev/null | awk '$4=="dtbo.img"{print $1; exit}')
+[ -n "${BSZ:-}" ] && is_num "$BSZ" && num_gt "$BSZ" 0 || abort "E1001: boot.img is not in the zip."
+[ -n "${DSZ:-}" ] && is_num "$DSZ" && num_gt "$DSZ" 0 || abort "E1001: dtbo.img is not in the zip."
+
+say "writing boot.img ($BSZ bytes)"
+unzip -p "$Z" boot.img | dd of=/dev/block/by-name/boot bs=4194304 conv=fsync,notrunc 2>>"$LOG" || exit 36
+say "writing dtbo.img ($DSZ bytes)"
+unzip -p "$Z" dtbo.img | dd of=/dev/block/by-name/dtbo bs=4194304 conv=fsync,notrunc 2>>"$LOG" || exit 36
+
+WANT_B=$(unzip -p "$Z" images.sha256 2>/dev/null | awk '$3=="boot.img"{print $1; exit}')
+WANT_D=$(unzip -p "$Z" images.sha256 2>/dev/null | awk '$3=="dtbo.img"{print $1; exit}')
+[ -n "${WANT_B:-}" ] || die 41 "no fingerprint for boot.img in images.sha256 (code 41)"
+[ -n "${WANT_D:-}" ] || die 41 "no fingerprint for dtbo.img in images.sha256 (code 41)"
+
+B_BLOCKS=$(blocks_mib "$BSZ")
+GOT_B=$(dd if=/dev/block/by-name/boot bs=1048576 count="$B_BLOCKS" 2>/dev/null | head -c "$BSZ" | sha256sum | cut -d' ' -f1)
+[ "$GOT_B" = "$WANT_B" ] || die 37 "boot: read back $GOT_B, want $WANT_B (code 37)"
+say "read back ok: boot, $BSZ bytes, sha256 $GOT_B"
+
+D_BLOCKS=$(blocks_mib "$DSZ")
+GOT_D=$(dd if=/dev/block/by-name/dtbo bs=1048576 count="$D_BLOCKS" 2>/dev/null | head -c "$DSZ" | sha256sum | cut -d' ' -f1)
+[ "$GOT_D" = "$WANT_D" ] || die 37 "dtbo: read back $GOT_D, want $WANT_D (code 37)"
+say "read back ok: dtbo, $DSZ bytes, sha256 $GOT_D"
+
+say "done: super, boot and dtbo are written and read back"
+say "format data if you have not done it, then reboot to system"
+exit 0

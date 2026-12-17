@@ -1,113 +1,171 @@
-# État du projet ColorOS 17 -> Samsung S20 (`x1s`)
+# Project state — ColorOS 17 for Samsung Galaxy S20 (`x1s`)
 
-Mise à jour : 2026-12-17. Dépôt :
-`https://github.com/camzzz67/coloros17-s20` (branche `main`).
+Updated: 2026-12-17. Repository: `https://github.com/camzzz67/coloros17-s20`
+(branch `main`). Branding: **for x1s by tt:@flobrg59**. Documentation is in
+English.
 
-## 1. Acquis des tours précédents
+## 1. Earlier milestones
 
-- Port `x1s` basé sur l'OTA ColorOS 17, vendor/ODM Samsung API 30
-  (`target-level="4"`, `ro.vndk.version=30`).
-- Commit `1374c79` : neutralisation de 11 `.rc`, 5 `.rc` édités, 16 packages,
-  54 permissions, 6 fragments VINTF supprimés, 13 permissions conservées pour
-  revue ; 13 images EROFS reconstruites et vérifiées.
-- Premier `super.img` vérifié (9 382 658 048 octets, SHA
-  `0e483239…7ecf4a`) puis supprimé pour l'espace disque ; `out/boot.img`
-  SHA `95934d91…6115` (ArtisanKRNL + fstab injecté).
-- Outil de lecture Range EROFS : `tools/stream/erofs_range.py`.
-- Commit `684227b` : scripts et rapports d'analyse (VINTF, VNDK/SELinux,
-  IMS, caméra/empreinte, branding), correctifs prêts mais non appliqués.
+- `x1s` port base: OnePlus 15 EU ColorOS 17 OTA `CPH2747_17.0.1.203(EX01)`
+  (Android 17, SDK 37), Samsung vendor/ODM API 30 (`target-level="4"`,
+  `ro.vndk.version=30`).
+- Commit `1374c79`: neutralisation of 11 `.rc` files, 5 `.rc` edited, 16
+  packages, 54 permissions and 6 VINTF fragments removed; 13 permissions kept
+  for review; 13 EROFS images rebuilt and verified.
+- Commit `684227b`: analysis reports (VINTF, VNDK/SELinux, IMS, camera/
+  fingerprint, branding) and ready fixes.
+- Commit `c201ac7`: `system` fixes applied (VNDK 30 APEX in `/system/apex`,
+  empty VINTF compatibility matrix `level="4"`, SELinux mapping 30.0,
+  branding `for x1s by tt:@flobrg59`) and the 13-partition super rebuilt.
+- ArtisanKRNL boot image with first-stage fstab injected: `out/boot.img`,
+  44,994,560 bytes, SHA-256
+  `95934d91d85ee8361b7fa3cf500c3a1e59dca95a32510e3c25704143e40e6115`
+  (expected value confirmed; not committed).
+- `tools/stream/erofs_range.py`: EROFS Range reader; `tools/build/rebuild_one.py`
+  captures `meta` output through a pipe (fakeroot inode collision fix).
 
-## 2. Livré ce tour (2026-12-17)
+## 2. Delivered in this round (2026-12-17)
 
-- **APEX VNDK 30** : `out/com.android.vndk.v30.apex` (114 761 728 o, SHA
-  `af0c5575…6eb97b`) vérifié, inspecté (286 `.so` 32 bits + 286 64 bits,
-  listes LLNDK/VNDK, pas de `/bin` ni `linkmapper`) et installé dans le
-  `system` à `/system/apex/com.android.vndk.v30.apex`. `apexd` ColorOS scanne
-  `/system/apex` et monte sous `/apex/com.android.vndk.v30` ; aucun lien ni
-  renommage. `ro.vndk.version=30` vient du vendor Samsung.
-- **Arbre system** : matrice VINTF vide `level="4"`
-  (`/system/etc/vintf/compatibility_matrix.4.xml`), mapping SELinux 30.0
-  (`/system/etc/selinux/mapping/30.0.cil` et `30.0.compat.cil`), branding
-  About phone `for x1s by tt:@flobrg59` dans `system/build.prop` (clés
-  `ro.build.display.id` et `ro.build.display.id.show`). Neutralisation
-  existante conservée (`privapp-permissions-qti.xml` retiré).
-- **`media.c2`** : rien retiré. Framework ColorOS déclare `software`,
-  vendor Samsung déclare `sec_c2` ; noms d'instance différents. Risque de
-  message VINTF croisé non bloquant à vérifier dans `logcat` au boot.
-- **`system.img`** : 906 604 544 o, SHA
-  `f5e2b439f6f0a79e18f858e0a493bd1beb06bb8dcc2233160082eb74620ccb8f`
-  (+91 676 672 o vs stock ; +53 534 720 o vs ancien system), EROFS legacy
-  `feature_incompat=0`, fsck rc 0, 4 fichiers ajoutés présents, 0 diff.
-- **Autres partitions** : les 12 autres images EROFS reconstruites
-  (`my_stock` avec 5 colis `del-app` retirés, `system_ext` et `product`
-  neutralisés, les 9 autres à l'identique) ; `vendor` et `odm` Samsung
-  inchangés. Toutes vérifiées `labels=0 owner=0 mode=0 cap=0 struct=0
-  size=0`.
-- **`super.img`** : 13 partitions, 9 382 658 048 o, SHA
-  `64b0139bf25dc911efb27d8a64ee4ffd257c327d866f2c82d7e9e16f969e6d6b`,
-  `verify_super.py` sans erreur, marge 514 846 720 o (491,0 MiB) sous la
-  coupe et 569 372 672 o (543,0 MiB) sous le device. Conservé dans
-  `work/super/super.img` (8 859 582 464 o alloués, 9 382 658 048 o logiques).
-- **Outil** : `tools/build/rebuild_one.py` capture maintenant la sortie de
-  `meta` par un tube ; cela corrige une collision d'inode fakeroot qui
-  faisait échouer le rebuild (`IsADirectoryError` sur stdout). Aucun effet
-  sur le contenu des images.
-- Détails et preuves : `reports/APPLIED.md`, `reports/BUILD-super.md`,
-  `reports/rebuild-erofs.tsv`, `reports/neutralize-applied.tsv`.
-- Aucun zip, aucune release, aucun flash.
+### 2.1 Boot image
 
-## 3. Correctifs : état
+`out/boot.img` was found intact and matches the expected SHA-256
+`95934d91…6115` (44,994,560 bytes). It contains the ArtisanKRNL v5.0.0 kernel
+and the injected first-stage ColorOS fstab (3,128 bytes, SHA-256 `845e429d…c538`).
+No rebuild was needed.
 
-| Domaine | Fichiers | État |
+### 2.2 Standard liblp metadata correction for `super.img`
+
+During this round a defect in the previous `super.img` was found and fixed:
+`lpmake` (Rprop aosp15 tools) invoked without `--image` wrote a **compact**
+metadata layout (geometry at offset 0, header at offset 4096). Android's liblp
+and the installer checker expect the **standard** layout: 4096 reserved zero
+bytes, primary and backup geometry at 4096/8192, metadata slots at 12288 and
+77824. The partition extents (starting at 1 MiB) were unaffected.
+
+`tools/build/normalize-super-meta.py` rebuilt the first 1 MiB from the compact
+header: geometry checksum, header checksum, tables checksum, two geometry copies,
+two metadata slots; data from 1 MiB was untouched. Validation:
+`work/super/verify.json` has `errors: []`, all 13 partition extents read back
+with the expected SHA-256, `lpdumps` and the independent
+`tools/super/lp-read.py` parser both read the standard layout, and the verifier
+now checks geometry/header/tables checksums. `tools/build/make_super.sh` calls
+the normalizer on every rebuild.
+
+Final `super.img`: 9,382,658,048 bytes, 13 partitions in `group_basic`, device
+9,437,184,000 bytes, group maximum 9,432,989,696 bytes, margin 514,846,720 bytes
+(490.996 MiB) under the cut, SHA-256
+`5def862dd71479d667587dae96db4da81d2a0e3e24e14b34cfb49e4e8f3b6c13`.
+The earlier SHA `64b0139b…` is superseded and must not be used. The big
+`work/super/super.img` was deleted after the zip was verified; the rebuild
+script and instructions are in `reports/BUILD-super.md` §5.
+
+### 2.3 Flashable zip `ColorOS17-S20.zip`
+
+- Root package: **7,287,911,598 bytes** (6.79 GiB), SHA-256
+  `e805fea26ec40ed47ff9e3294f02f8aa8f0110fc0c8c8fc66f33863710b3b495`,
+  MD5 `ad52dc8a633e540dd13da7a6574a806d`.
+- Built by `tools/zip/build-rom-zip.sh` with pinned input sizes/SHA-256;
+  13 entries (four `META-INF/` directory entries + nine files), `super.img`
+  stored with deflate, `zip -9`, staging via hard links.
+- `boot.img` SHA-256 `95934d91…6115`; `dtbo.img` 1,115,448 bytes, SHA-256
+  `7200573f…ceea` — **Artisan** DTBO table (ArtisanROM Aether 4.0.2, not
+  Samsung stock; same image as `originos7-s20` v10; the 8 MiB Artisan base
+  image's DT header declares `total_size` 1,115,448 and the file is cut to that
+  size). Argument: ArtisanKRNL boot + `originos7-s20` hardware layer.
+- `assets/update-binary`, `assets/updater-script`, `assets/install-logical.sh`
+  and `assets/check-super.sh` adapted for ColorOS 17 (13 partitions, model
+  `SM-G980F`/`SM-G981B` refusal `E3004`, backup to `/sdcard/ColorOS17-backup/`,
+  log `/tmp/recovery.log`, writes `super`, `boot`, `dtbo` only).
+- `FLASH-INFO.txt`: `FORMAT=1`, `VERSION=v1`, branding, sizes, 13 partition
+  rows; `images.sha256` three pinned `.img` lines.
+- `work/super/super.img`, `work/pkg-v1`, `work/system-rebuilt.img`,
+  `work/dtbo-probe`, `work/originos7-s20` were removed after the zip was
+  verified, freeing about 9 GiB. Root `ColorOS17-S20.zip` remains (gitignored).
+
+### 2.4 Verification and installer bench
+
+- `tools/verify/verify-zip.sh --streaming ColorOS17-S20.zip --report
+  reports/VERIFY-v1.md`: **VERDICT PARTIAL, exit code 3**, **92 streaming
+  checks passed**. It streams every zip entry in 4 MiB chunks (no image
+  extraction), checks the 13 entries, sizes, CRC-32, decompressed SHA-256,
+  `images.sha256`, `FLASH-INFO.txt`, standard liblp table (geometry, checksums,
+  slots, group, device, 13 partition sizes and starts), boot/dtbo headers,
+  `sh -n` and installer markers. PARTIAL is expected because EROFS trees are
+  not inspected in streaming mode; they are covered by the build-time
+  per-partition read-back hashes (`work/super/verify.json`, errors none).
+- `tools/verify/test-installer.sh ColorOS17-S20.zip`: **41 passed, 0 failed**
+  (syntax; static markers; `check-super.sh` accepts real zip on a sparse
+  9,437,184,000-byte super and refuses wrong size 14 / missing device 11 /
+  missing zip 13; `update-binary` refuses wrong model E3004 and missing zip
+  E3003 with exit 3 before write; `install-logical.sh` backs up then refuses a
+  missing super device with 42; full super route on a 1 MiB fixture zip backs
+  up, writes, reads back with exit 0).
+
+### 2.5 Publication and documentation
+
+- GoFile: `ColorOS17-S20.zip` uploaded (single file, not split); link:
+  <https://gofile.io/d/BjciSkyF>. API response MD5/size checked against the local file.
+- GitHub release **`v1`** created on `main` with title, GoFile link, size,
+  SHA-256, MD5, contents, honest boot probability 10–15 % and known risks
+  (see `releases/RELEASE_NOTES.md`).
+- Updated: `README.md`, `docs/DOWNLOAD.md` (new, one GoFile link, English-only
+  note: no FR/ES guides exist), `docs/ZIP.txt` (new), `docs/STATE.md` (this
+  file), `reports/BUILD-super.md`, `reports/VERIFY-v1.md`,
+  `releases/RELEASE_NOTES.md` (new).
+- Commit pushed to `main`; `origin/main` verified identical. Temporary deploy
+  key removed from the repository and from disk.
+
+## 3. Fixes status
+
+| Area | Files | Status |
 |---|---|---|
-| VINTF | `hw/vintf/compatibility_matrix.4.xml`, `install-matrix4.sh`, `README.md` | **Appliqué** dans `system` ce tour (système + super) ; non testé au boot |
-| VNDK 30 | `hw/vndk/fetch.sh`, `pdl.py`, `install-apex.sh`, `README.md` | **Appliqué** : APEX dans `/system/apex/` ; non testé au boot |
-| SELinux | `hw/sepolicy/mapping/30.0.cil.b64`, `30.0.compat.cil`, `unpack.sh`, `install-mapping.sh`, `README.md`, `hw/sepolicy/README.md` | Mapping 30.0 **posé dans `system`** ; compilation `secilc` contre ColorOS **non testée** |
-| Branding | `hw/ui/branding/module/*`, `apply-branding.sh`, `README.md`, `hw/ui/props/01-branding-coloros17.prop` | **Appliqué** dans `system/build.prop` ; module non testé |
-| IMS | `hw/ims/README.md`, `carrierconfig/`, `apns/`, `props/`, `sepolicy/radio_vendor.te` | Ouvert : 9 permissions gardées / 4 retirées ; RRO non compilée ; stack IMS absente |
-| Empreinte | `hw/fingerprint/rro-config-biometric/`, `coloros-fod/*`, `README.md` | Ouvert : sources/props prêtes ; RRO non compilée ; non appliqué |
+| VINTF | `hw/vintf/compatibility_matrix.4.xml`, `install-matrix4.sh`, `README.md` | Applied in `system` (and v1 zip); untested at boot |
+| VNDK 30 | `hw/vndk/fetch.sh`, `pdl.py`, `install-apex.sh`, `README.md` | Applied: APEX in `/system/apex/`; untested at boot |
+| SELinux | `hw/sepolicy/mapping/30.0.cil.b64`, `30.0.compat.cil`, `unpack.sh`, `install-mapping.sh`, `README.md` | Mapping 30.0 in `system`; on-device `secilc` compilation **not tested** |
+| Branding | `hw/ui/branding/module/*`, `apply-branding.sh`, `README.md`, `hw/ui/props/01-branding-coloros17.prop` | `system/build.prop` patched; RRO module not compiled |
+| IMS | `hw/ims/README.md`, `carrierconfig/`, `apns/`, `props/`, `sepolicy/radio_vendor.te` | Open: 9 permissions kept / 4 removed; RRO not compiled; IMS/radio stack absent |
+| Fingerprint | `hw/fingerprint/rro-config-biometric/`, `coloros-fod/*`, `README.md` | Open: sources/props ready; RRO not compiled; not applied |
 
-## 4. Limites et risques ouverts
+## 4. Limits and open risks
 
-- **Aucun boot réel, aucun flash, aucun test téléphone.** Aucune preuve de
-  fonctionnement ; le SHA et les vérifs prouvent seulement l'intégrité des
-  fichiers et des images.
-- **Probabilité honnête de boot : faible, ~10–15 %.** Estimation raisonnée :
-  vendor/ODM Samsung API 30 greffés sur framework ColorOS 17, politique
-  SELinux non compilée par `secilc`, HAL/IMS/empreinte non validés, aucun
-  retour runtime. Ce n'est pas une mesure.
-- **Compilation `secilc` non exécutée** (politique ColorOS 17 202604 + mapping
-  30.0 + `plat_pub_versioned.cil`/`vendor_sepolicy.cil` Samsung) : un échec
-  ferait échouer `init` avant le framework.
-- **`media.c2`** : noms d'instance `software` et `sec_c2` distincts ; un
-  contrôle VINTF croisé peut produire un message au boot. À vérifier dans
-  `logcat -b all` ; choix de ne rien retirer documenté dans
-  `reports/APPLIED.md`.
-- **IMS/radio** : pas d'AIDL radio côté vendor Samsung (HIDL 1.5 Samsung
-  présent), pas de stack IMS radio complète ; VoLTE non fonctionnel sans
-  intégration IMS.
-- **Empreinte** : `config_biometric_sensors` vide ; RRO à compiler (`aapt2`
-  absent) ; overlayabilité inconnue ; géométrie FOD non mesurée.
-- **Branding** : le module RRO n'est pas compilé ; seul `system/build.prop`
-  est patché. L'import `/mnt/vendor/my_manifest/build.prop` de l'ODM ColorOS
-  est perdu avec l'ODM Samsung.
-- **RRO CarrierConfig/empreinte** non compilées ; aucun test appareil.
-- **APEX** : `ro.vndk.version=30` fourni par le vendor Samsung ; le montage
-  `/apex/com.android.vndk.v30` et les liens linkerconfig restent à confirmer
-  au boot.
-- **Espace** : `super.img` conservé dans `work/` (non suivi Git) ; aucun zip
-  construit ce tour. `df` final : `/workspace` 32 G dont 23 G libres ; `/`
-  9,8 G dont 9,5 G libres.
+- **No real boot, no flash, no phone test.** Nothing in this repository proves
+  the port boots; hashes and checks prove file/table integrity only.
+- **Honest boot probability: low, about 10–15 %** (reasoned estimate). Samsung
+  API 30 vendor/ODM grafted on ColorOS 17 framework, SELinux policy not compiled
+  with `secilc`, HAL/IMS/fingerprint not validated, no runtime feedback.
+- **`secilc` on device** not run (ColorOS 17 policy 202604 + 30.0 mapping +
+  Samsung `vendor_sepolicy.cil`/`plat_pub_versioned.cil`): failure stops `init`
+  before framework.
+- **APEX / linkerconfig**: VNDK 30 APEX in `/system/apex` and
+  `ro.vndk.version=30` from Samsung vendor; mount and linkerconfig links
+  unproven.
+- **`media.c2`**: framework instance `software` vs Samsung vendor `sec_c2`;
+  cross-VINTF check may log an error at boot; nothing was removed (documented in
+  `reports/APPLIED.md`).
+- **IMS / radio not integrated**: no AIDL radio on Samsung vendor (HIDL 1.5
+  Samsung present), no complete IMS stack; VoLTE/calls not expected to work,
+  data unproven.
+- **RROs not compiled**: CarrierConfig and fingerprint overlays need `aapt2`
+  (absent); FOD geometry and overlayability unknown.
+- **Branding**: only `system/build.prop` patched; RRO module not compiled; the
+  ColorOS ODM `my_manifest/build.prop` import is lost with the Samsung ODM.
+- **dtbo**: Artisan table chosen (not Samsung stock); matching with this kernel
+  is reasoned, not tested on a phone.
+- **Other untested functions**: display, touch, Wi-Fi, Bluetooth, sound,
+  cameras, fingerprint, storage and boot itself were never exercised.
+- **Disk**: after cleanup, `/workspace` holds the 6.8 GiB v1 zip plus small
+  proofs; `work/super/super.img` is deleted (rebuild with
+  `tools/build/make_super.sh`, see `reports/BUILD-super.md` §5).
 
-## 5. Suite recommandée
+## 5. Recommended next steps
 
-1. Tester `secilc` hors téléphone (politique + mapping + vendor Samsung) et
-   corriger les erreurs avant tout boot.
-2. Premier boot sur téléphone (uniquement quand demandé) : vérifier
-   `/apex/com.android.vndk.v30`, `checkvintf`, `dmesg` et `logcat -b all`
-   (`avc: denied`, `vintf`, `media.c2`), About phone, caméra, radio,
-   empreinte.
-3. Compiler et tester les RRO CarrierConfig et empreinte ; appliquer les props
-   FOD via resetprop pour test.
-4. Intégrer IMS/radio Samsung puis seulement évaluer data/appels/VoLTE.
-5. Ne construire un zip ou une release qu'après validation de ces étapes.
+1. Run `secilc` off-device (ColorOS policy + 30.0 mapping + Samsung vendor
+   policy) and fix errors before any boot attempt.
+2. First phone boot only when requested: check `/apex/com.android.vndk.v30`,
+   `checkvintf`, `dmesg`, `logcat -b all` (`avc: denied`, `vintf`, `media.c2`),
+   About phone branding, camera, radio, fingerprint.
+3. Compile and test CarrierConfig and fingerprint RROs; apply FOD props via
+   `resetprop` for testing.
+4. Integrate Samsung IMS/radio, then evaluate data/calls/VoLTE.
+5. Keep the documented `Format Data` path; do not publish boot claims without
+   a real phone log.

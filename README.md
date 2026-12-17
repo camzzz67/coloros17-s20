@@ -4,28 +4,45 @@ Unofficial port of ColorOS 17 (Android 17, SDK 37) to the Samsung Galaxy S20
 (SM-G981B, Exynos 990, device `x1s`), based on the OnePlus 15 EU firmware
 `CPH2747_17.0.1.203(EX01)`.
 
-- Branding: **camzzz** — for x1s by tt:@flobrg59
-- Version line: `ColorOS 17.0.1.203(EX01) — ColorOS17-S20 — port v0.1.0-dev (2026-12-16)`
-- Final package (planned): `ColorOS17-S20.zip`, hosted on GoFile like the other
-  ports. It does not exist yet.
+- Branding: **for x1s by tt:@flobrg59**
+- Version line: `ColorOS 17.0.1.203(EX01) — ColorOS17-S20 — v1 (2026-12-17)`
+- Release **v1** (2026-12-17): `ColorOS17-S20.zip`, **7,287,911,598 bytes**
+  (6.79 GiB), hosted on GoFile: <https://gofile.io/d/BjciSkyF>
+- SHA-256: `e805fea26ec40ed47ff9e3294f02f8aa8f0110fc0c8c8fc66f33863710b3b495`
+- MD5: `ad52dc8a633e540dd13da7a6574a806d`
 
-Status: build and verification stage. The base package is identified and
-measured, Miguel's ColorOS 16 zip was inspected by Range, the hardware layer
-is selected (`originos7-s20` route). The 11 ColorOS partitions were rebuilt in
-legacy EROFS (`feature_incompat=0`, EROFS guard OK, `fsck.erofs` OK); the
-neutralisation was applied to `system`, `system_ext` and `product` (11 `.rc`
-renamed, 5 `.rc` edited, 16 packages, 54 permissions and 6 VINTF manifests
-removed; 13 permissions kept for review) and recorded in
-[`reports/neutralize-applied.tsv`](reports/neutralize-applied.tsv). `my_stock`
-is trimmed by 5 `del-app` packages. `super.img` was built with the 13 images
-(including Samsung `x1s` `vendor`/`odm`) and verified: 9,382,658,048 bytes,
-13 partitions, 533.996 MiB margin under the cut, SHA-256
-`0e483239…7ecf4a`; it was then deleted because `/` cannot keep it with 2 GiB
-free (see [`reports/BUILD-super.md`](reports/BUILD-super.md)). The ArtisanKRNL
-boot image with the first-stage fstab injected was built locally
-(`out/boot.img`, SHA-256 `95934d91…6115`, not committed). No ROM zip or
-release exists, and no boot on a phone is recorded. Nothing in this repository
-proves that the port boots.
+Status: first flashable package built, verified in streaming mode and published
+as v1. **No phone was flashed, no boot was attempted, and nothing here proves
+that the port boots. The honest boot probability is low, about 10–15 %.**
+The base package is identified and measured, Miguel's ColorOS 16 zip was
+inspected by Range, and the hardware layer is selected (`originos7-s20` route).
+The 11 ColorOS partitions were rebuilt in legacy EROFS (`feature_incompat=0`,
+EROFS guard OK, `fsck.erofs` OK); the neutralisation was applied to `system`,
+`system_ext` and `product` (11 `.rc` renamed, 5 `.rc` edited, 16 packages,
+54 permissions and 6 VINTF manifests removed; 13 permissions kept for review)
+and recorded in [`reports/neutralize-applied.tsv`](reports/neutralize-applied.tsv).
+`my_stock` is trimmed by 5 `del-app` packages. `system` also carries the
+prepared fixes: VNDK 30 APEX in `/system/apex`, empty VINTF matrix `level="4"`,
+SELinux mapping 30.0 and the branding in `system/build.prop` (all **untested at
+boot**). `super.img` was rebuilt with the 13 images (including Samsung `x1s`
+`vendor`/`odm`) and verified: 9,382,658,048 bytes, 13 partitions, 491.0 MiB
+margin under the cut, SHA-256
+`5def862dd71479d667587dae96db4da81d2a0e3e24e14b34cfb49e4e8f3b6c13`. The
+ArtisanKRNL boot image with the first-stage fstab injected was built locally
+(`out/boot.img`, 44,994,560 bytes, SHA-256
+`95934d91d85ee8361b7fa3cf500c3a1e59dca95a32510e3c25704143e40e6115`, not
+committed). Details: [`docs/DOWNLOAD.md`](docs/DOWNLOAD.md),
+[`docs/STATE.md`](docs/STATE.md), [`reports/VERIFY-v1.md`](reports/VERIFY-v1.md),
+[`reports/BUILD-super.md`](reports/BUILD-super.md),
+[`releases/RELEASE_NOTES.md`](releases/RELEASE_NOTES.md).
+
+## Download
+
+The ROM is one file, `ColorOS17-S20.zip`, served by GoFile (larger than 2 GiB,
+so not a GitHub release asset). The single download link, size, SHA-256, MD5,
+contents and TWRP procedure are in [`docs/DOWNLOAD.md`](docs/DOWNLOAD.md).
+The GitHub release `v1` carries the notes and hashes; the package itself is
+not split.
 
 ## Target and base
 
@@ -48,6 +65,35 @@ one file):
 See [`manifest/base.json`](manifest/base.json) for the machine-readable
 manifest, [`docs/BASE.md`](docs/BASE.md) for URLs and download method, and
 [`reports/MEASURE.md`](reports/MEASURE.md) for the complete measurement report.
+
+## Package contents (v1)
+
+| Entry | Size (bytes) | SHA-256 |
+|---|---:|---|
+| `super.img` | 9,382,658,048 | `5def862dd71479d667587dae96db4da81d2a0e3e24e14b34cfb49e4e8f3b6c13` |
+| `boot.img` | 44,994,560 | `95934d91d85ee8361b7fa3cf500c3a1e59dca95a32510e3c25704143e40e6115` |
+| `dtbo.img` | 1,115,448 | `7200573f6001679357dce0c96c23714826f84f354ef5f4cd00704db50eebceea` |
+| `META-INF/com/google/android/update-binary` | 8,901 | `87ce6223a2a8aa2cf8db0be235e076763e65524cc99adf36575bb8c9fa1cba24` |
+| `META-INF/com/google/android/updater-script` | 2,821 | `63ee1ea3792989eeeb9c343d909e09cc91bcf59d25bd24e0949547edcc5e533e` |
+| `install-logical.sh` | 17,126 | `53f3171e9b155e98847a1450704cb2b83a0c255b7399e8ec1bcbf83bf6f928cc` |
+| `check-super.sh` | 11,049 | `96db209b86198c63f89c2af8682e66d63455288fe3a923c5a5dfb1401c163717` |
+| `images.sha256` | 257 | `e1c5429b2f85b7a632b3f39f02506e1832acddff6b71135d46a6f3ac2b25964d` |
+| `FLASH-INFO.txt` | 2,502 | `b80fb0325e07f5773c7c8a7949b5e3b7c2385a61709ef9e4539e0221446bd05e` |
+
+Plus the four `META-INF/` directory entries (13 zip entries in total).
+`super.img` is stored with deflate and its liblp table lists 13 partitions in
+`group_basic`: `system`, `system_ext`, `product`, `vendor`, `odm`,
+`my_product`, `my_stock`, `my_region`, `my_manifest`, `my_engineering`,
+`my_heytap`, `my_carrier`, `my_bigball`. The installer checks
+`SM-G980F` / `SM-G981B` (`x1s`), backs up `boot` and `dtbo` to
+`/sdcard/ColorOS17-backup/` before any write, checks the real `super` partition
+size and liblp table, writes and reads back `super.img`, then writes and reads
+back `boot.img` and `dtbo.img`; every line goes to `/tmp/recovery.log`.
+`dtbo.img` is the **ArtisanROM Aether 4.0.2 DTBO table** (1,115,448 bytes), the
+same image as `originos7-s20` v10; the first 1,115,448 bytes of the 8 MiB
+Artisan base image are used (the header `total_size` is 1,115,448). It is not
+a Samsung stock dtbo; the choice is documented in
+[`docs/STATE.md`](docs/STATE.md) and [`docs/DOWNLOAD.md`](docs/DOWNLOAD.md).
 
 ## Main measured facts
 
@@ -82,39 +128,36 @@ README.md                     this page
 LICENSE                       GPL-3.0-or-later for scripts and documentation
 manifest/base.json            base package manifest (URLs, hashes, zip layout)
 docs/BASE.md                  base package: download, layout, hashes, Range method
-docs/SOURCES.md               provenance: Miguel's ColorOS 16.0.5 x1s port (zip
-                              entries, hashes, base identity), reuse from
-                              originos7-s20, tools and licences
-docs/ARCHITECTURE.md          hardware layer decision (originos7-s20 route) and
-                              EROFS reading on the 4.19 kernels
-docs/SUPER-PLAN.md            super plan: 15 partitions -> 13, sizes, budget,
-                              trim and Qualcomm/Oplus neutralisation
+docs/DOWNLOAD.md              v1 download, GoFile link, hashes, contents, TWRP steps
+docs/ZIP.txt                  machine-readable v1 zip fields (size, SHA-256, MD5, URL)
+docs/STATE.md                 project state, decisions, risks, next steps (English)
+docs/SOURCES.md               provenance: Miguel's ColorOS 16.0.5 x1s port,
+                              originos7-s20 reuse, tools and licences
+docs/ARCHITECTURE.md          hardware layer decision (originos7-s20 route)
+docs/SUPER-PLAN.md            super plan: 15 partitions -> 13, sizes, budget, trim
 reports/MEASURE.md            measurement report (English)
-reports/measure-partitions.tsv  all 66 partitions, sizes, operations
-reports/measure-erofs.tsv     EROFS superblocks per partition
-reports/measure-props.txt     selected properties with the file they come from
-reports/miguel-zip-entries.tsv  Miguel zip central directory (26 entries)
-reports/rebuild-erofs.tsv     rebuilt legacy EROFS sizes, checks and SHA-256
-reports/rebuild-my_stock.tsv  my_stock directory/package sizes, trim and refs
-reports/neutralize-rc.tsv     .rc files/services launching absent QTI/Oplus HALs
-reports/neutralize-remove.tsv packages, permissions and VINTF to remove/review
-reports/neutralize-applied.tsv applied edits/removals + 13 kept permissions
-reports/BUILD-super.md        super.img layout, extents, hashes, margins, space
+reports/BUILD-super.md        super.img layout, extents, hashes, rebuild procedure
+reports/VERIFY-v1.md          streaming verification report of ColorOS17-S20.zip
+reports/*.tsv / *.txt         measurements, rebuild and neutralisation tables
+releases/RELEASE_NOTES.md     GitHub release v1 notes (hashes, risks, limits)
+assets/update-binary          shell installer entry point (TWRP)
+assets/updater-script         edify metadata script (model check, backup, abort)
+assets/install-logical.sh     super route: table checks, write, read-back, backup
+assets/check-super.sh         pre-write super size and liblp table check
+tools/zip/build-rom-zip.sh    assemble ColorOS17-S20.zip (deflate, 13 entries)
+tools/build/make_super.sh     rebuild 13-partition super.img from work/images
+tools/build/fill_super.py     fill one super extent and check read-back SHA-256
+tools/build/normalize-super-meta.py  rewrite compact lpmake metadata to standard layout
+tools/build/verify_super.py   verify super layout, extents, hashes and margin
+tools/verify/verify-zip.sh    streaming verification gate (PARTIAL exit 3)
+tools/verify/stream_verify.py streaming zip/libplp/script verifier
+tools/verify/test-installer.sh white-box bench for the installer scripts
 hw/ref/fstab.exynos990.x1s-artisan  ArtisanKRNL first-stage fstab + 8 my_* rows
 hw/boot/README.md             boot ramdisk fstab injection and built boot image
 out/boot.img                  built ArtisanKRNL boot + fstab (local, gitignored)
-tools/stream/feed.py          streaming OTA reader: ZIP, payload manifest,
-                              partition prefixes (no full zip on disk)
-tools/stream/analyze.py       EROFS sparse-prefix measurement
-tools/stream/gms_vintf.py     directory listing for GMS/VINTF facts
-tools/stream/extract.py       full partition extraction from the OTA payload
-tools/stream/http_extract.py  HTTP Range partition extraction with SHA-256
-tools/stream/README.md        method and commands
+tools/stream/                 streaming OTA reader, Range tools, README
 tools/build/rebuild_one.py    extract, neutralise, legacy mkfs, verify one image
-tools/build/fill_super.py     fill one super extent and check read-back SHA-256
-tools/build/verify_super.py   verify super layout, extents, hashes and margin
-tools/neutralize/apply.py     apply .rc edits/removals to an extracted tree
-tools/neutralize/scan_refs.py scan references to removal candidates
+tools/neutralize/             .rc edits/removals and reference scanner
 tools/boot/inject_fstab.py    inject fstab into the ArtisanKRNL boot ramdisk
 tools/erofs-compat/           Linux 4.19 EROFS guard copied from originos7-s20
 ```
@@ -130,23 +173,34 @@ tools/erofs-compat/           Linux 4.19 EROFS guard copied from originos7-s20
   `0x3`); the first build still rebuilds ColorOS images in legacy EROFS
   layout. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and
   [`docs/SUPER-PLAN.md`](docs/SUPER-PLAN.md).
+- `dtbo`: **Artisan** table (ArtisanROM Aether 4.0.2, 1,115,448 bytes, SHA-256
+  `7200573f…ceea`), not Samsung stock. It matches the boot (ArtisanKRNL) and
+  the `originos7-s20` v10 hardware layer; the 8 MiB Artisan base image starts
+  with a DT table header whose `total_size` is 1,115,448 bytes, and the file
+  was cut to that size. Argument: boot from ArtisanKRNL + hardware layer from
+  `originos7-s20`; the Samsung stock dtbo is not shipped.
 - Camera: target GCam + Open Camera (the native ColorOS camera depends on
   Oplus/Qualcomm and is not reachable), but keep the maximum camera support:
   sensors, VINTF, missing HIDL libraries, sepolicy.
 - Fingerprint: target the real in-display sensor (FOD) of `x1s` as early as
   possible, ideally before the first real boot.
-- Branding: `camzzz` / `for x1s by tt:@flobrg59` must appear in About phone in
-  place of the developer name, with the repository version line.
+- Branding: **for x1s by tt:@flobrg59** must appear in About phone in place of
+  the developer name, with the repository version line.
 - Source rule: publish all source used here, including code from other public
   repositories (kernel, tools, bridges, data, scripts), with provenance,
   credits and licences. Never state that the ROM boots without proof.
-- Build outputs: the 13-partition `super.img` was verified then removed
-  (`/` cannot hold it with 2 GiB free); the boot image `out/boot.img` is kept
-  locally and is not committed. See
-  [`reports/BUILD-super.md`](reports/BUILD-super.md) and
-  [`hw/boot/README.md`](hw/boot/README.md).
-- Read-only references: `camzzz67/originos7-s20` and `camzzz67/hyperos4-s20`
-  are never modified.
+- Build outputs: the v1 zip `ColorOS17-S20.zip` is at the repository root
+  (gitignored) and published on GoFile; `work/super/super.img` was deleted
+  after the zip was verified (rebuild with `tools/build/make_super.sh`, see
+  [`reports/BUILD-super.md`](reports/BUILD-super.md)); `out/boot.img` is kept
+  locally and is not committed. See [`hw/boot/README.md`](hw/boot/README.md).
+- Flashable package format follows `camzzz67/originos7-s20`: `super.img`
+  deflate, `boot.img`, `dtbo.img`, shell installer (`update-binary`,
+  `install-logical.sh`, `check-super.sh`), `images.sha256`, `FLASH-INFO.txt`,
+  `updater-script` and four `META-INF/` directory entries (13 entries).
+- Read-only reference: `camzzz67/originos7-s20` was cloned in `work/` for
+  reference during the build and removed after publication; it is not part of
+  this repository.
 
 ## Provenance and credits
 
@@ -159,12 +213,37 @@ references: `camzzz67/originos7-s20` (ArtisanKRNL, ArtisanROM base, TWRP,
 lpmake method). Full list with links and licences:
 [`docs/SOURCES.md`](docs/SOURCES.md).
 
+## Verification and limits
+
+- `tools/verify/verify-zip.sh --streaming ColorOS17-S20.zip`:
+  **VERDICT: PARTIAL, exit code 3** — 92 streaming checks passed (13 entries,
+  sizes, CRC-32, decompressed SHA-256 of every entry, `images.sha256`,
+  `FLASH-INFO.txt`, standard liblp table of `super.img`, boot/dtbo headers,
+  `sh -n` and installer markers). The EROFS trees inside `super.img` are not
+  mounted or checked file by file in streaming mode; they are covered by the
+  build-time per-partition SHA-256 checks (`work/super/verify.json`). Report:
+  [`reports/VERIFY-v1.md`](reports/VERIFY-v1.md).
+- `tools/verify/test-installer.sh ColorOS17-S20.zip`: **41 passed, 0 failed**
+  (check-super accepts the real zip and refuses wrong size/missing device/missing
+  zip; update-binary refuses a wrong model with E3004 and a missing zip with
+  E3003 before any write; install-logical backs up then refuses a missing
+  super device with code 42; full super route on a 1 MiB fixture zip backs up,
+  writes, reads back and exits 0).
+- Known risks: `secilc` compilation on device is not run; APEX/linkerconfig
+  mount and VNDK 30 links are unproven; `media.c2` instance mismatch between
+  ColorOS (`software`) and Samsung (`sec_c2`); IMS/radio stack is not
+  integrated; CarrierConfig and fingerprint RROs are not compiled; FOD,
+  display, touch, Wi-Fi, Bluetooth, data, calls, sound and cameras have never
+  been tested. Boot probability is honestly about **10–15 %**, not a
+  measurement. No flash and no boot test were done.
+- Flash at your own risk. A bad flash can make the phone unusable.
+
 ## Licence
 
 The scripts and documentation written for this project are under GPL-3.0 or
 later; see [`LICENSE`](LICENSE). OnePlus, OPPO, Google, Samsung and ArtisanROM
-files are proprietary, are not redistributed here, and are not covered by that
-licence.
+files are proprietary, are not redistributed in the repository, and are not
+covered by that licence.
 
 ## Disclaimer
 

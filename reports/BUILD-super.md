@@ -2,10 +2,15 @@
 
 Date: 2026-12-17. Status: **13 logical partitions built and verified in a
 9,382,658,048-byte `super.img`; this build includes the applied `system`
-fixes (VNDK 30 APEX, VINTF matrix 4, SELinux mapping 30.0, branding).**
-No phone was used; no flash was performed, no zip or release was made, and no
+fixes (VNDK 30 APEX, VINTF matrix 4, SELinux mapping 30.0, branding) and the
+standard liblp metadata correction described in §1.1.** The 13-partition
+image was packed into the v1 zip `ColorOS17-S20.zip` (section 5) and then
+deleted from `work/` to free disk; it can be rebuilt with
+`tools/build/make_super.sh`. No phone was used, no flash was performed and no
 boot is proven by this report. This build supersedes the earlier
-`0e483239…7ecf4a` image (old `system` 853,069,824 B).
+`0e483239…7ecf4a` image (old `system` 853,069,824 B) and the intermediate
+`64b0139b…` file (compact metadata layout, superseded by the corrected
+`5def862d…` image).
 
 ## 1. Build inputs
 
@@ -54,6 +59,21 @@ The image was cut to **9,382,658,048 bytes** (device `9,437,184,000` − 52 MiB
 there is **zero padding** inside every partition; `fill_super.py` writes the
 image bytes and checks the read-back SHA-256.
 
+### 1.1 Standard liblp metadata correction
+
+`lpmake` invoked without `--image` (the table-only call above) writes a compact
+layout with the geometry at offset 0 and the header at offset 4096. Android
+liblp and the installer scripts require the standard layout: 4096 reserved
+zero bytes, primary and backup geometry at 4096 and 8192, then two 65,536-byte
+metadata slots at 12288 and 77824. Partition extents start at 1 MiB in both
+layouts and were not changed. `tools/build/normalize-super-meta.py` rebuilt the
+first 1 MiB from the compact metadata (validating the geometry, header and
+tables checksums, writing two geometry copies and two slot copies); the 13
+partition extents were verified again with `verify_super.py` (all partition
+SHA-256 read-back checks pass, `errors: []`). `tools/build/make_super.sh` runs
+this normalizer automatically. The earlier compact file
+(`64b0139b…e6d6b`) is superseded and must not be used.
+
 ## 2. Final partition layout (read back from `lpdumps`)
 
 | Partition | Offset (bytes) | Partition size (bytes) | EROFS image size (bytes) | Padding (bytes) | SHA-256 of image bytes |
@@ -90,7 +110,9 @@ lpdumps-final.txt --expected expected.json --out verify.json`.
 - Block device `super`: size **9,437,184,000 B**; group `group_basic` maximum
   **9,432,989,696 B**; metadata 65,536 B × 2 slots.
 - `super.img` size: **9,382,658,048 B**; full-file SHA-256:
-  **`64b0139bf25dc911efb27d8a64ee4ffd257c327d866f2c82d7e9e16f969e6d6b`**.
+  **`5def862dd71479d667587dae96db4da81d2a0e3e24e14b34cfb49e4e8f3b6c13`**
+  (standard liblp layout: geometry 4096/8192, slots 12288/77824; cross-checked
+  with the independent `tools/super/lp-read.py` parser and `lpdumps`).
 - **Margin:** last extent end 8,867,811,328 B → **514,846,720 B (490.996 MiB)**
   under the 9,382,658,048 B cut, **569,372,672 B (542.996 MiB)** under the
   9,437,184,000 B device. Required margin is 52 MiB (54,525,952 B): **OK**.
@@ -108,15 +130,59 @@ lpdumps-final.txt --expected expected.json --out verify.json`.
 ## 4. Disk space and cleanup
 
 All trees, stock images and intermediate partition images were deleted as
-each image was embedded; `work/images/` is empty. `super.img` is kept at
-`work/super/super.img` (gitignored): logical size 9,382,658,048 B, allocated
-blocks 8,859,582,464 B (8,449.47 MiB) because the trailing margin is sparse.
+each image was embedded; `work/images/` is empty. After `ColorOS17-S20.zip`
+was built, streamed-verified and uploaded, `work/super/super.img` (9,382,658,048
+B logical, 8,859,582,464 B allocated), the `work/pkg-v1` staging directory,
+`work/system-rebuilt.img` (865 MiB), `work/dtbo-probe` and the
+`work/originos7-s20` reference clone were deleted. About 9 GiB were freed. The
+root `ColorOS17-S20.zip` (7,287,911,598 B, gitignored) is kept, together with
+the small proofs `work/super/verify.json`, `lpdumps-final.txt`, `lp-read.txt`
+and `expected.json`.
 
-Final measured `df`:
+Disk after cleanup (measured with `df -h /workspace`): 7.0 GiB used, 25 GiB
+available on `/dev/vdc` (32 GiB total).
 
-- `/workspace` (`/dev/vdc`): 33,703,280,640 B total, 9,974,849,536 B used,
-  **23,711,653,888 B available (23 GiB)**.
-- `/` (overlay): 10,464,022,528 B total, 288,083,968 B used,
-  **10,159,161,344 B available (9.5 GiB)**.
+## 5. v1 zip and rebuilding super.img
 
-No zip was built and no release was created.
+`tools/zip/build-rom-zip.sh` pins the three input images and produces
+`ColorOS17-S20.zip`: 7,287,911,598 bytes, SHA-256
+`e805fea26ec40ed47ff9e3294f02f8aa8f0110fc0c8c8fc66f33863710b3b495`, MD5
+`ad52dc8a633e540dd13da7a6574a806d`, 13 entries, `super.img` deflate. The zip was
+verified with `tools/verify/verify-zip.sh --streaming` (PARTIAL, exit 3, 92
+checks passed; see `reports/VERIFY-v1.md`) and the installer bench
+`tools/verify/test-installer.sh` (41 passed). It is published on GoFile and in
+GitHub release `v1` (see `docs/DOWNLOAD.md`).
+
+To rebuild `super.img` from the 13 partition images:
+
+1. Tools: `lpmake` and `lpdumps` from the Rprop aosp15 partition tools
+   (`https://raw.githubusercontent.com/Rprop/aosp15_partition_tools/main/linux_glibc_x86_64/lpmake`
+   and `lpdumps`); set `LPMAKE` and `LPDUMPS` to their paths.
+2. Inputs: place the 13 rebuilt images in `work/images/<name>.img` exactly as
+   listed in section 2 (`vendor` and `odm` are the Samsung `x1s` EROFS images
+   from `originos7-s20`; the other 11 come from the ColorOS 17 OTA and the
+   rebuild pipeline `tools/stream/extract.py` + `tools/build/rebuild_one.py`,
+   with the `system` fixes and neutralisation described in section 1 and the
+   hashes recorded in `reports/rebuild-erofs.tsv`). `work/images/` is empty
+   after the build because `fill_super.py` punches each source image as it is
+   embedded.
+3. Run:
+
+   ```sh
+   LPMAKE=/path/to/lpmake LPDUMPS=/path/to/lpdumps tools/build/make_super.sh
+   ```
+
+   The script hashes the inputs into `work/super/expected.json`, creates the
+   table with `lpmake`, truncates to 9,382,658,048 bytes, fills each extent
+   with `fill_super.py` (read-back SHA-256 per partition; `--keep-images` keeps
+   the source images), rewrites the metadata to the standard liblp layout with
+   `normalize-super-meta.py`, then runs `lpdumps` and
+   `tools/build/verify_super.py` into `work/super/verify.json`. The expected
+   `super.img` SHA-256 is
+   `5def862dd71479d667587dae96db4da81d2a0e3e24e14b34cfb49e4e8f3b6c13`.
+4. Repack the zip with `tools/zip/build-rom-zip.sh` (it checks the pinned
+   sizes/SHA-256 of `super.img`, `boot.img` and `dtbo.img`; update the pinned
+   SHA-256 in that script only if the inputs changed).
+
+No zip existed when this report was first written; the v1 zip and release were
+produced in the same round after the metadata correction.

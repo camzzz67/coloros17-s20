@@ -1,0 +1,16 @@
+# Published zip fields for ColorOS17-S20.zip (v1).
+# Filled after the zip was built and verified in streaming mode.
+version: v1
+size: 7287911598
+sha256: e805fea26ec40ed47ff9e3294f02f8aa8f0110fc0c8c8fc66f33863710b3b495
+md5: ad52dc8a633e540dd13da7a6574a806d
+url: https://gofile.io/d/BjciSkyF
+date: 2026-12-17
+super_size: 9382658048
+super_sha256: 5def862dd71479d667587dae96db4da81d2a0e3e24e14b34cfb49e4e8f3b6c13
+boot_size: 44994560
+boot_sha256: 95934d91d85ee8361b7fa3cf500c3a1e59dca95a32510e3c25704143e40e6115
+dtbo_size: 1115448
+dtbo_sha256: 7200573f6001679357dce0c96c23714826f84f354ef5f4cd00704db50eebceea
+entries: 13
+verdict: PARTIAL (exit 3, 92 streaming checks)
