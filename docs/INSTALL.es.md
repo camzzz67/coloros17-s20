@@ -37,7 +37,7 @@ Snapdragon u otro teléfono).
   8 GB libres. Use **exFAT** o **ext4**: **FAT32 no puede contener este zip de
   6,79 GiB**.
 - **El zip en el teléfono**: raíz del almacenamiento interno
-  (`/sdcard/ColorOS17-S20.zip`) o raíz de la microSD
+  (`/sdcard/ColorOS17-S20.zip`) o raíz del microSD
   (`/external_sd/ColorOS17-S20.zip`). Guarde una segunda copia en el PC.
 - **Importante**: *Format Data* borra el almacenamiento interno, incluido
   cualquier zip o copia TWRP guardados en `/sdcard`. Ponga el zip en una
@@ -296,7 +296,7 @@ modelo exacto. Tras un flash Odin stock, puede que haya que reinstalar TWRP.
 Qué cubre una restauración TWRP y qué no: una copia TWRP restaura solo las
 particiones seleccionadas y guardadas (por ejemplo `Boot`, `Dtbo`, `Data`, o
 las particiones lógicas si TWRP las admitía). **No** restaura la tabla `super`
-antaigua, `metadata`, `vbmeta`, `modem`, `EFS`, `persist` ni `bootloader` salvo
+antigua, `metadata`, `vbmeta`, `modem`, `EFS`, `persist` ni `bootloader` salvo
 que se hayan guardado explícitamente y sean escribibles. La copia del
 instalador (`ColorOS17-backup`) contiene **solo `boot.img` y `dtbo.img`**.
 
