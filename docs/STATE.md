@@ -388,6 +388,40 @@ flash, rebuild or v3; v1/v2/boot unchanged (DTBO Artisan not locally present).
   unchanged. End of useful static checks; next step is Matt's v2 test with
   logs.
 
+### 2.12 Boot log collection and triage kit (2026-12-17, later round)
+
+Documentation and offline tools only; no zip, release, image or phone change.
+
+- **Collection**: `tools/device/collect-boot-logs.sh` runs in TWRP (Terminal or
+  `adb push` + `adb shell sh`), read-only on partitions, and writes only under
+  `/sdcard/ColorOS17-logs/`. It copies `/sys/fs/pstore/*` first, then
+  `/proc/last_kmsg`, `/tmp/recovery.log`, `dmesg`, `logcat -b all -d` when
+  available, full `getprop` plus the §5.3 keys (15 keys including
+  `vendor.tzdaemon`, `vendor.tzts_daemon`, `vendor.TEEGRIS.loaded`,
+  `init.svc.*`, `keystore.module_hash.sent`, `bpf.progs_loaded`,
+  `sys.boot_completed`, `ro.crypto.state`), and
+  `/sys/fs/bpf/netd_shared/mainline_done`. Missing items get `.absent` markers;
+  an empty pstore gets `EMPTY.txt`. No `dd`, `mount`, `setprop` or flash.
+- **Triage**: `tools/device/triage-boot.py` (stdlib only, read-only) reads the
+  folder and returns facts, ranked probable cause(s) with the exact evidence
+  line (`file: line`), and one next action (text or `--json`). Covered cause
+  ids: `netbpfload_compat` (`bpf.progs_loaded`), `teegris_wait_for_prop`,
+  `keymaster_keystore_teegris`, `fbe_data_crypto` (`ro.crypto.state`),
+  `selinux_avc` (blocking vs minor), `vintf_compat` (sepolicy/VNDK, known
+  cosmetic in v2 so medium certainty at most), `super_mount`,
+  `zygote_framework`, `no_usable_log`; `boot_completed` and `undetermined`
+  statuses also exist. TWRP `getprop`/`dmesg`/`logcat`/`recovery.log` are
+  excluded from failed-boot diagnosis (pstore/last_kmsg remain evidence),
+  properties are context-only when `ro.twrp.boot=1`, `.gz`/`.enc.z` pstore
+  files are decompressed, and `__mount(...)` results plus `recovery.log`
+  readback errors are parsed.
+- **Tests**: `tools/device/test-triage-boot.py` has 16 offline synthetic tests
+  (14 triage fixtures covering each cause, TWRP-context exclusion,
+  `boot_completed` and recovery readback; 2 collection-script checks). All
+  pass; no real phone log exists yet.
+- **Guide**: `docs/BOOT-LOG-KIT.md` (English, short: TWRP capture, triage
+  commands, causes, what to send). v2 zip and releases unchanged.
+
 ## 3. Fixes status
 
 | Area | Files | Status |
@@ -404,6 +438,10 @@ flash, rebuild or v3; v1/v2/boot unchanged (DTBO Artisan not locally present).
 
 - **No real boot, no flash, no phone test.** Nothing in this repository proves
   the port boots; hashes and checks prove file/table integrity only.
+- **Log kit not tested on a real capture**: the collection script and triage
+  are verified by static checks and synthetic fixtures only. Real TWRP pstore
+  availability, TWRP `getprop`/`dmesg` semantics and regex coverage on a real
+  ColorOS 17 v2 log remain unproven.
 - **Honest boot probability: ≈15–22 % (≈18 %)** for complete boot to Android.
   Estimate, not measurement. §2.10 showed `CONFIG_FAKE_UNAME_5_10=y`
   (the v2 shim is redundant but compatible) and no BTF/CO-RE hard stop;
@@ -475,17 +513,15 @@ flash, rebuild or v3; v1/v2/boot unchanged (DTBO Artisan not locally present).
 1. **Matt tests v2 in TWRP** with `ColorOS17-S20-v2.zip` after checking size,
    SHA-256 and MD5, keeping the zip and backups on microSD. `Format Data` is
    mandatory before the first flash. Save `/tmp/recovery.log` before reboot.
-2. Collect the logs in `reports/UNBLOCK-NETBPFLOAD.md` §6.3,
-   `reports/VERIF-TEEGRIS.md` §5.3 and `docs/FIRST-BOOT-CHECK.md`:
-   `/tmp/recovery.log`, pstore/`/proc/last_kmsg`, `dmesg`, `logcat -b all -d`
-   if adb works, plus properties (`vendor.tzdaemon`, `vendor.tzts_daemon`,
-   `vendor.TEEGRIS.loaded`, `init.svc.tz_service`, `init.svc.tzts_service`,
-   `init.svc.keystore2`, `keystore.module_hash.sent`, `bpf.progs_loaded`,
-   `sys.boot_completed`, `init.svc.zygote`, `ro.crypto.state`). Look for
-   `NetBpfLoad`, `CRITICAL FAILURE LOADING BPF PROGRAMS`, verifier/BTF/libbpf,
-   `tzdaemon`/`tzts_daemon`/`TEEGRIS`/`ACSD_DRV`, `Keymaster`, `keystore2`,
-   `module_hash`, `init_user0`, `avc: denied`, missing HALs, `zygote`/
-   `system_server`.
+2. Collect the logs with `docs/BOOT-LOG-KIT.md`: push
+   `tools/device/collect-boot-logs.sh` in TWRP, run it before any reboot
+   (read-only, writes `/sdcard/ColorOS17-logs/`), then run
+   `python3 tools/device/triage-boot.py <folder>` on the PC. It covers
+   `/tmp/recovery.log`, pstore/`last_kmsg`, TWRP dmesg/logcat/getprop, the
+   §5.3 properties and `netd_shared/mainline_done`; see
+   `reports/UNBLOCK-NETBPFLOAD.md` §6.3, `reports/VERIF-TEEGRIS.md` §5.3 and
+   `docs/FIRST-BOOT-CHECK.md` for key lines if adb works in Android (`logcat
+   -b all -d`, `getprop`, `dmesg` into a separate folder).
 3. Review `reports/VERIF-BPF-4.19.md` and `reports/VERIF-TEEGRIS.md` (no v3;
    v2 unchanged). If v2 stops at `bpfloader-failed`, use BPF logs; if BPF
    passes, use TEEGRIS/Keymaster logs to see whether `Ready` and
