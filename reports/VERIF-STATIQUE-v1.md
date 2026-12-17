@@ -60,7 +60,7 @@ environ 0,4 Go (plafond 1 Go non atteint). Outils : `tools/miguel/grab.py`
 | `odm.new.dat.br` | 48 374 998 | 1 909 B (entier → 8 192 B EROFS) | ODM Samsung stock (`ro.odm.build.fingerprint=samsung/x1sxxx/x1s:11/RP1A.200720.012/G981BXXSNHYB1`, 27/02/2025). **Pas de `precompiled_sepolicy`** (notre ODM de 540 672 B en a un). |
 | `vendor.new.dat.br` | 4 871 714 639 | préfixe 50 331 648 B (flux 1 026 012 874 B) → 62 197 662 B bruts | `/default.prop` : `ro.vndk.version=30`. `/build.prop` : `ro.product.first_api_level=29`, SDK vendor 30, fingerprint `G981BXXSNHYB1`, `ro.apex.updatable=true`. `/etc/linker.config.pb` 81 B (2 libs Oplus : `libscenedetector.uniplugin@1.0.so`, `libsocial_image_enhancement.uniplugin@1.0.so`). `/vendor/apex` : 5 APEX Samsung. Taille vendor 1 232 957 440 B (notre v1 : 1 072 431 104 B). |
 | `product.new.dat.br` | 48 377 063 | préfixe 25 165 824 B (flux 1 382 625 189 B) → 31 717 126 B bruts | `/etc/build.prop` : `oplus/ossi/ossi:16/BP2A.250605.015/1784517970393:user/release-keys`, build `Ported.Using.MysticGSI.Tool`, Android 16 SDK 36, `ro.vndk.lite=false`, page 4096. `/etc/selinux/product_sepolicy.cil` 64 355 B ; `/etc/selinux/mapping/` **vide**. `/etc/vintf/manifest` : qvirt seulement. Pas de `/etc/apex`. |
-| `system.new.dat.br` | 1 431 009 833 | préfixe 83 886 080 B (flux 3 440 679 175 B) → 107 502 635 B bruts | `/init.environ.rc` (variables `MY_*`), `/my_manifest/build.prop` 4 097 B, dossier `/my_stock`. Arborescence `/system` à partir de l'offset brut 2 373 998 208 : **non inspectée** (hors budget Range de 1 Go). |
+| `system.new.dat.br` | 1 431 009 833 | préfixe 83 886 080 B (flux 3 440 679 175 B) → 107 502 635 B bruts | `/init.environ.rc` (variables `MY_*`), `/my_manifest/build.prop` 4 097 B, dossier `/my_stock`. Arborescence `/system` à partir de l'offset brut 2 373 998 208 : **non inspectée** (hors budget Range de 21 Go). |
 
 ### Ce que Miguel avait que nous n'avions pas (et inversement)
 
@@ -112,7 +112,7 @@ Preuves : `reports/secilc-v1.log`, `reports/secilc-genfs-test.log`.
   202704 existent). `init` logue `Missing .../plat_sepolicy_genfs_202404.cil; skipping`
   et compile sans fichier genfs. Aucun impact au boot.
 - **Precompiled policy rejetée** : l'ODM fournit `precompiled_sepolicy`
-  (994 310 B, SHA `d39d98c3…8809`) et trois fichiers de hash. Comparaison avec
+  (994 310 B, SHA `d39d98c3…8609`) et trois fichiers de hash. Comparaison avec
   les hash réels de l'image :
   - plat : ODM `ce604792…4078` ≠ system `4fa400e7…7e5b` ;
   - system_ext : ODM `91879628…779d` ≠ system_ext `a1e411b5…cd4d` ;
